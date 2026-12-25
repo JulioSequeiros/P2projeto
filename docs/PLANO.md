@@ -138,7 +138,7 @@ Menus ──> AlugaMais, Consola
 - Caução calculada por método, para nunca ficar desatualizada; o contrato guarda a que foi depositada.
 - Estado em constantes, mudado só por métodos próprios. O `enum` está fora da matéria.
 - Percentagens inteiras em constantes; `double` arredondado só ao mostrar.
-- Também se usa `Scanner`, `static`, `String.format` e `instanceof` (este só no menu de edição).
+- Também se usa `Scanner`, `static`, `String.format` e `instanceof` (este só para editar os dados próprios de cada subcategoria, no menu e no formulário).
 
 ## Etapas
 
@@ -152,6 +152,27 @@ Menus ──> AlugaMais, Consola
 | **6. Consultas** | Simulação, históricos, cauções | R25–R27 |
 | **7. CSV** | `ExportadorCsv`, com `;` como separador | R28 |
 | **8. Entrega** | README, relatório, diagrama de classes, tabela de requisitos, PDF, ZIP | R29–R32 |
+
+### Versão com janelas (pedida pelo aluno depois da etapa 8)
+
+O enunciado não a pede, mas valoriza a facilidade de interação e a criatividade. A versão da consola mantém-se.
+
+| Tema | Decisão do aluno |
+|---|---|
+| Biblioteca | Swing, que já vem com o JDK |
+| Arranque | `Main` abre a consola e `MainGrafico` abre as janelas |
+| Botões | Interface `ActionListener`, sem lambdas |
+| Entrega | As duas versões vão no ZIP e no relatório |
+
+| Etapa | Conteúdo |
+|---|---|
+| **9. Base e clientes** | `Conversao`, `MainGrafico`, `JanelaPrincipal`, `Painel`, `Tabela`, `Formulario`, `PainelClientes`, `FormularioCliente` |
+| **10. Equipamentos** | `PainelEquipamentos`, `FormularioEquipamento`, manutenção, disponíveis por categoria |
+| **11. Contratos e exportação** | `PainelContratos`, `FormularioAluguer`, `TabelaContratos`, `Dialogo`, simulação, históricos, cauções, CSV |
+| **12. Entrega** | README, relatório, diagrama das janelas, tabela de requisitos, PDF, ZIP de ensaio |
+| **13. Aspeto e atalhos** (pedida depois da etapa 12) | `InstanciaUnica`, `PaginaInicial`, `Cartao`, `Logotipo`, `Estilo`, contratos de um cliente ou equipamento |
+| **14. Botões e pesquisa** (pedida depois da etapa 13) | `Botao`, botões à direita, logotipo que volta à página inicial, pesquisa, filtro por subcategoria |
+| **15. Formulários e exportação** (pedida depois da etapa 14) | `CampoNif`, `FormularioExportar`, erros dentro do formulário, email válido, combustível numa caixa de escolha |
 
 Em cada etapa: implementar, usar `revisor` e `testador` em paralelo, corrigir,
 voltar a testar, registar em `docs/DECISOES.md`, explicar, perguntar e esperar.
@@ -176,4 +197,7 @@ e executar com `java -cp <pasta> Main`.
 
 ## Em falta até à entrega
 
-- Números mecanográficos dos dois elementos do grupo, para o nome do ZIP.
+- Nome e número mecanográfico dos dois elementos do grupo, para a capa e para o nome do ZIP.
+- Acentos escritos à mão na consola do IntelliJ e abertura dos dois CSV no Excel.
+- Leitura do relatório pelo aluno, sobretudo as dificuldades e a conclusão.
+- ZIP final, com o relatório já preenchido.
