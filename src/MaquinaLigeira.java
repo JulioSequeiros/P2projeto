@@ -1,0 +1,23 @@
+/** Máquina de construção ligeira, como uma betoneira ou um compactador. */
+public class MaquinaLigeira extends MaquinaConstrucao {
+
+    private static final int DIAS_POR_PERIODO = 60;
+    private static final int PERCENTAGEM_POR_PERIODO = 6;
+    private static final int PERCENTAGEM_MAXIMA = 18;
+
+    public MaquinaLigeira(String descricao, String marca, String modelo, int anoFabrico,
+                          double valorBaseDia, double valorMercado,
+                          String combustivel, double custoTransporteKm) throws OperacaoInvalidaException {
+        super(descricao, marca, modelo, anoFabrico, valorBaseDia, valorMercado, combustivel, custoTransporteKm);
+    }
+
+    @Override
+    public String getSubcategoria() {
+        return "Máquina ligeira";
+    }
+
+    @Override
+    public int calcularPercentagemDesconto(int dias) {
+        return calcularPercentagemPorPeriodos(dias, DIAS_POR_PERIODO, PERCENTAGEM_POR_PERIODO, PERCENTAGEM_MAXIMA);
+    }
+}
