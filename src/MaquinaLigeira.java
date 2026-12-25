@@ -1,6 +1,8 @@
 /** Máquina de construção ligeira, como uma betoneira ou um compactador. */
 public class MaquinaLigeira extends MaquinaConstrucao {
 
+    public static final String SUBCATEGORIA = "Máquina ligeira";
+
     private static final int DIAS_POR_PERIODO = 60;
     private static final int PERCENTAGEM_POR_PERIODO = 6;
     private static final int PERCENTAGEM_MAXIMA = 18;
@@ -13,7 +15,7 @@ public class MaquinaLigeira extends MaquinaConstrucao {
 
     @Override
     public String getSubcategoria() {
-        return "Máquina ligeira";
+        return SUBCATEGORIA;
     }
 
     @Override

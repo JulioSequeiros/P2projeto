@@ -2,6 +2,9 @@
 public class MenuPrincipal extends Menu {
 
     private static final String[] OPCOES = {"Clientes", "Equipamentos", "Contratos", "Exportar para CSV"};
+    private static final String MENSAGEM_EXPORTAR = "Ficheiros criados: " + ExportadorCsv.FICHEIRO_EQUIPAMENTOS
+            + " e " + ExportadorCsv.FICHEIRO_CONTRATOS + ". Se já existiam, foram substituídos."
+            + "\nEstão na pasta onde o programa foi executado (no IntelliJ, a pasta do projeto).";
 
     private AlugaMais empresa;
     private Consola consola;
@@ -37,10 +40,7 @@ public class MenuPrincipal extends Menu {
     }
 
     private void exportar() throws OperacaoInvalidaException {
-        ExportadorCsv exportador = new ExportadorCsv();
-        exportador.exportar(empresa);
-        consola.mostrar("Ficheiros criados: " + ExportadorCsv.FICHEIRO_EQUIPAMENTOS
-                + " e " + ExportadorCsv.FICHEIRO_CONTRATOS + ". Se já existiam, foram substituídos.");
-        consola.mostrar("Estão na pasta onde o programa foi executado (no IntelliJ, a pasta do projeto).");
+        new ExportadorCsv().exportar(empresa);
+        consola.mostrar(MENSAGEM_EXPORTAR);
     }
 }

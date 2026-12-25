@@ -26,7 +26,7 @@ public class Cliente {
         String nomeValido = Validacao.validarTexto(nome, "nome");
         String nifValido = Validacao.validarNif(nif);
         String telefoneValido = Validacao.validarTexto(telefone, "telefone");
-        String emailValido = Validacao.validarTexto(email, "email");
+        String emailValido = Validacao.validarEmail(email);
         String moradaValida = Validacao.validarTexto(morada, "morada");
 
         this.nome = nomeValido;
@@ -78,13 +78,21 @@ public class Cliente {
         return morada;
     }
 
+    // Para listas e mensagens, por exemplo "1 - Ana".
+    public String obterIdentificacao() {
+        return numero + " - " + nome;
+    }
+
+    public String obterSituacao() {
+        if (ativo) {
+            return "Ativo";
+        }
+        return "Inativo";
+    }
+
     @Override
     public String toString() {
-        String situacao = "Inativo";
-        if (ativo) {
-            situacao = "Ativo";
-        }
         return "N.º " + numero + " | " + nome + " | NIF: " + nif + " | " + telefone + " | " + email
-                + " | " + morada + " | " + situacao;
+                + " | " + morada + " | " + obterSituacao();
     }
 }

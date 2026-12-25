@@ -11,11 +11,11 @@ ERSC, ESTG-IPVC, 2026-2027
 
 ## 1. Introdução
 
-A "Aluga Mais" é uma empresa que aluga equipamentos para construção. Este trabalho consiste numa aplicação em Java, usada na consola, para gerir os seus equipamentos, clientes e alugueres.
+A "Aluga Mais" é uma empresa que aluga equipamentos para construção. Este trabalho consiste numa aplicação em Java para gerir os seus equipamentos, clientes e alugueres. Tem duas versões, uma na consola e outra com janelas, com as mesmas funcionalidades. A das janelas tem também pesquisa.
 
 O ponto principal do problema é que cada tipo de equipamento tem regras próprias de desconto, transporte e operador. A solução usa herança e polimorfismo para que cada classe trate só das suas regras.
 
-A aplicação tem 23 classes e cumpre todas as funcionalidades pedidas. Este relatório explica como o enunciado foi analisado, como as classes foram organizadas, que decisões foram tomadas e como o programa foi testado.
+A aplicação tem 45 classes e cumpre todas as funcionalidades pedidas. Este relatório explica como o enunciado foi analisado, como as classes foram organizadas, que decisões foram tomadas e como o programa foi testado.
 
 ## 2. Análise do enunciado e requisitos
 
@@ -49,7 +49,7 @@ O enunciado deixa alguns pontos em aberto. Foram estas as interpretações escol
 | Dúvida | Interpretação | Motivo |
 |---|---|---|
 | "Por cada 30 dias" conta períodos incompletos? | Não: 45 dias são 1 período | É o sentido mais direto de "por cada" |
-| Os 30% do operador são sobre que valor? | O custo base, antes do desconto | O desconto "não se aplica ao custo do operador" |
+| O operador custa 30% do "valor total do aluguer". Que valor é esse? | O custo base, antes do desconto | O desconto "não se aplica ao custo do operador", por isso usa-se o valor antes do desconto |
 | O operador é sempre cobrado? | É obrigatório se a máquina necessita dele; se não, o cliente escolhe | O contrato regista a "presença de operador" |
 | O que é o "tipo de equipamento" nas cauções? | As 4 subcategorias, só com contratos ativos | Uma caução deixa de estar depositada quando o contrato termina |
 | Devolver mais cedo ou mais tarde muda o custo? | Não, o custo do contrato mantém-se | O enunciado não prevê novo cálculo |
@@ -59,59 +59,88 @@ O enunciado também fala em "restrições de aluguer" de cada subcategoria, mas 
 
 ## 3. Abordagem e estrutura das classes
 
-O trabalho foi feito por etapas, cada uma testada antes de passar à seguinte: equipamentos, cálculo de custos, clientes e empresa, menus, contratos, consultas e exportação. Assim, os descontos e os custos já estavam testados quando se começaram a fazer os menus.
+O trabalho foi feito por etapas, cada uma testada antes de passar à seguinte: equipamentos, cálculo de custos, clientes e empresa, menus, contratos, consultas e exportação. Assim, os descontos e os custos já estavam testados quando se começaram a fazer os menus. A versão com janelas foi feita no fim, também por etapas.
 
-As classes dividem-se em três grupos: as que representam a empresa, as que tratam da consola e as de apoio. As da empresa não leem nem escrevem na consola.
+As classes dividem-se em quatro grupos: as que representam a empresa, as que tratam da consola, as que tratam das janelas e as de apoio. As da empresa não leem nem mostram nada ao utilizador. Por isso, as duas versões usam as mesmas regras e os mesmos cálculos.
 
 ### 3.1. Classes da empresa
 
-`Equipamento` tem o que é comum a todos. `Ferramenta` e `MaquinaConstrucao` representam as duas categorias, e as quatro subclasses concretas representam as subcategorias. Com estes três níveis, o combustível e o transporte escrevem-se uma só vez, em `MaquinaConstrucao`.
+A Figura 1 mostra estas classes. `Equipamento` tem o que é comum a todos. `Ferramenta` e `MaquinaConstrucao` representam as duas categorias, e as quatro subclasses concretas representam as subcategorias. Com estes três níveis, o combustível e o transporte escrevem-se uma só vez, em `MaquinaConstrucao`.
 
 Um `Contrato` liga um `Cliente` a um `Equipamento` e guarda o seu `CustoAluguer`. A classe `AlugaMais` guarda tudo e aplica as regras que envolvem vários objetos, como não haver dois clientes com o mesmo NIF.
 
-![Figura 1 — Classes da empresa. O texto em itálico indica classes e métodos abstratos. Só estão os atributos e métodos principais: faltam, por exemplo, os construtores, as constantes e a maioria dos métodos get e set.](diagrama-dominio.png)
-
 ### 3.2. Classes da consola e de apoio
 
-Todos os menus herdam de `Menu`, que mostra as opções, trata os erros e repete até o utilizador sair. Cada menu só diz o que faz em cada opção. O `MenuPrincipal` guarda e abre os outros três.
+A Figura 2 mostra estas classes. Todos os menus herdam de `Menu`, que mostra as opções, trata os erros e repete até o utilizador sair. Cada menu só diz o que faz em cada opção. O `MenuPrincipal` guarda e abre os outros três.
 
-`Consola` é a única classe que lê do teclado e escreve no ecrã. `Seletor` mostra uma lista e pede um elemento pelo número.
+`Consola` é a única classe que lê e escreve na consola. `Seletor` mostra uma lista e pede um elemento pelo número.
 
-Há ainda quatro classes de apoio:
+Há ainda cinco classes de apoio, usadas também pelas janelas:
 
-- `Validacao` verifica textos, números, NIF e ano;
+- `Validacao` verifica textos, números, NIF, email e ano;
+- `Conversao` transforma o texto escrito em números e datas;
 - `Formatacao` escreve decimais, euros e datas sempre da mesma forma;
 - `ExportadorCsv` cria os dois ficheiros CSV;
-- `OperacaoInvalidaException` leva a mensagem de erro até ao menu.
+- `OperacaoInvalidaException` leva a mensagem de erro até ao menu ou à janela.
 
-![Figura 2 — Menus e classes de apoio. Só estão os métodos e as ligações principais.](diagrama-consola.png)
+![Figura 1 — Classes da empresa. O itálico indica classes e métodos abstratos, e o sublinhado indica métodos `static`. Só estão os atributos e métodos principais: faltam, por exemplo, os construtores, as constantes e a maioria dos métodos get e set.](diagrama-dominio.png)
 
-### 3.3. Exemplo: criar um contrato
+![Figura 2 — Menus e classes de apoio. Só estão os atributos, os métodos e as ligações principais.](diagrama-consola.png)
+
+### 3.3. Classes das janelas
+
+As janelas foram feitas com Swing, que já vem com o Java. `Main` abre a versão da consola e `MainGrafico` abre a versão com janelas.
+
+A aplicação abre numa página inicial (Figura 4), com um cartão para cada separador e o botão de exportar. O logotipo, no topo dos separadores, volta a essa página. `InstanciaUnica` não deixa abrir a versão com janelas duas vezes.
+
+A organização, na Figura 3, é parecida com a dos menus. `JanelaPrincipal` tem a página inicial e três separadores, e todos os separadores herdam de `Painel`, que cria os botões, faz a pesquisa, trata os erros e atualiza a tabela. Cada separador só diz o que faz cada botão e o que mostra a tabela. Nos clientes, o botão "Ver contratos ativos" abre o separador dos contratos só com os da pessoa escolhida (Figura 5). Nos equipamentos, uma caixa de escolha mostra só uma subcategoria.
+
+Os formulários herdam de `Formulario`. Se houver um erro, o formulário fica aberto, com a mensagem a vermelho e o que já estava escrito. A Figura 6 mostra o formulário de um contrato. `CampoNif` avisa logo que se escreve uma letra no NIF. `FormularioExportar` deixa escolher o que se exporta e onde se guarda. `Tabela` mostra as listas e `Dialogo` mostra as mensagens e as perguntas. `Logotipo`, `Cartao`, `Botao` e `Estilo` tratam do aspeto.
+
+Estas classes herdam de classes do Swing, que já sabem desenhar-se no ecrã: `JanelaPrincipal` de `JFrame`, `Painel`, `PaginaInicial` e `Formulario` de `JPanel`, `Tabela` de `JTable`, `CampoNif` de `JTextField`, `Cartao` e `Botao` de `JButton` e `Logotipo` de `JComponent`.
+
+![Figura 3 — Classes das janelas. Só estão os atributos, os métodos e as ligações principais.](diagrama-janelas.png)
+
+![Figura 4 — Página inicial, com dados de exemplo.](janela-inicial.png)
+
+![Figura 5 — Contratos ativos de um cliente, abertos a partir do separador dos clientes.](janela-contratos.png)
+
+![Figura 6 — Formulário para criar um contrato e pergunta de confirmação. O operador está bloqueado porque a máquina escolhida o exige.](janela-criar-contrato.png)
+
+### 3.4. Exemplo: criar um contrato
+
+Na consola:
 
 1. `MenuContratos` pede o cliente, o equipamento, as datas, os KM e o operador.
 2. Mostra o custo e pede confirmação.
 3. `AlugaMais` procura os dois objetos pelo número e cria o `Contrato`.
 4. O `Contrato` verifica se o cliente está ativo e cria o `CustoAluguer`, que valida os dados e faz as contas.
 5. Só depois chama `equipamento.alugar()`, que recusa um equipamento que não esteja disponível.
-6. Se algum passo falhar, é lançada uma exceção, o menu mostra a mensagem e nada fica alterado.
+6. Se algum passo falhar, é lançada uma exceção, o menu ou o separador mostra a mensagem e nada fica alterado.
+
+Nas janelas, `FormularioAluguer` substitui o primeiro passo e `PainelContratos` pede a confirmação. A partir do passo 3, o código é o mesmo.
 
 ## 4. Conceitos usados e justificação
 
 | Conceito | Onde | Porquê | Alternativa rejeitada |
 |---|---|---|---|
-| Classes abstratas | `Equipamento`, `Ferramenta`, `MaquinaConstrucao`, `Menu` | Não existe um equipamento sem subcategoria; em `Menu`, o ciclo é comum e cada menu define as suas opções | Classes normais: permitiam criar um equipamento incompleto |
-| Herança | Hierarquia de `Equipamento` | O que é comum escreve-se uma só vez | Quatro classes separadas: repetiam quase tudo |
+| Classes abstratas | `Equipamento`, `Ferramenta`, `MaquinaConstrucao`, `Menu`, `Painel`, `Formulario` | Não existe um equipamento sem subcategoria; nas outras três, a parte comum escreve-se uma vez e cada subclasse define o resto | Classes normais: permitiam criar um equipamento incompleto |
+| Herança | Hierarquias de `Equipamento`, `Menu`, `Painel` e `Formulario`; `Tabela` herda de `JTable`; `Cartao` e `Botao` herdam de `JButton` | O que é comum escreve-se uma só vez | Classes separadas: repetiam quase tudo |
 | Polimorfismo | `calcularPercentagemDesconto(dias)` | Cada subcategoria aplica a sua regra | Um `if` por tipo: cada tipo novo obrigava a mudar código que já funcionava |
 | Encapsulamento | Atributos `private`; validação nos `set` e em `Cliente.alterarDados` | Um objeto nunca fica com dados inválidos | Validar só nos menus: outro código podia criar objetos errados |
 | Interação entre objetos | `Contrato` com `Cliente` e `Equipamento` | O contrato usa os objetos, sem copiar os dados | Guardar só os números: obrigava a procurá-los sempre |
-| `Map` | Clientes e equipamentos por número; cauções por tipo | Encontra um elemento diretamente pela chave | `List`: obrigava a percorrê-la em cada pesquisa |
+| `Map` | Clientes e equipamentos por número; cauções por tipo; separadores por nome | Encontra um elemento diretamente pela chave | `List`: obrigava a percorrê-la em cada pesquisa |
 | `List` | Contratos e históricos | São quase sempre percorridos por ordem | `Map`: só ajudava na pesquisa por número |
-| Arrays | Opções dos menus e colunas do CSV | O tamanho é fixo e conhecido | `List`: não é preciso acrescentar nem remover |
+| Arrays | Opções dos menus, colunas das tabelas e do CSV | O tamanho é fixo e conhecido | `List`: não é preciso acrescentar nem remover |
 | Exceções | `OperacaoInvalidaException` | O erro traz uma mensagem e o programa continua | Devolver `boolean`: não explica o que falhou |
 | Datas | `LocalDate`, `ChronoUnit` | O Java trata dos meses e dos anos bissextos | Classe própria: mais código e mais erros |
 | Escrita em ficheiro | `PrintWriter` em `ExportadorCsv` | É necessária para exportar o CSV | Mostrar o CSV na consola: não era uma exportação |
+| Swing | `JanelaPrincipal`, `Painel`, `Tabela`, `Formulario` | Já vem com o Java | JavaFX: tinha de ser instalado em cada computador |
+| Interface `ActionListener` | `Painel`, `JanelaPrincipal`, `Formulario` | O Java chama `actionPerformed` quando se clica num botão ou se muda uma escolha | Lambdas: mais difíceis de explicar e fora da matéria |
+| Desenho | `paintComponent`, em `Logotipo`, `Cartao` e `Botao` | O logotipo não precisa de um ficheiro de imagem | PNG: o comando para compilar não o copiava |
+| Bloqueio de um ficheiro | `InstanciaUnica` | A versão com janelas só abre uma vez | Ocupar uma porta: outro programa podia estar a usá-la |
 
-O `instanceof` só é usado no menu de edição, porque cada subcategoria tem campos diferentes para perguntar.
+O `instanceof` só é usado para editar equipamentos, no menu e no formulário, porque cada subcategoria tem campos diferentes para perguntar.
 
 O polimorfismo vê-se bem no cálculo do desconto. Em `Equipamento` a conta está escrita uma só vez, sem saber de que tipo é o equipamento:
 
@@ -131,9 +160,14 @@ Cada subclasse responde com a sua percentagem. Para 100 dias, uma ferramenta man
 - **A mesma classe para simular e contratar.** `CustoAluguer` só faz contas e não altera o equipamento. Com os mesmos dados, a simulação dá o mesmo valor que o contrato.
 - **Inativar em vez de apagar.** Um cliente inativo não faz novos contratos, mas mantém o histórico e os contratos em curso.
 - **Reativar um cliente.** O enunciado só pede para o inativar. A opção foi acrescentada porque um cliente inativado por engano, ou que voltasse mais tarde, nunca mais podia fazer contratos. Também não podia ser registado de novo, porque o NIF já existia.
+- **Versão com janelas.** O enunciado não a pede, mas valoriza a facilidade de interação. A da consola manteve-se. Cada versão guarda os seus dados em memória e não os partilha com a outra.
+- **Contratos de um cliente.** Dos clientes passa-se logo para os contratos ativos da pessoa escolhida. O título diz de quem são, e "Mostrar todos" volta à lista completa.
+- **Exportar.** Na consola, os dois ficheiros ficam na pasta do programa. Nas janelas, escolhe-se o que exportar e onde guardar, na janela do próprio Windows.
+- **Pesquisa.** Está em `Painel`, por isso serve para os clientes, os equipamentos e os contratos. Procura o texto em todas as colunas da tabela.
+- **Logotipo.** É a cabeça de um parafuso com a ranhura em "+", para juntar a construção e o "Mais" do nome.
 - **Percentagens inteiras.** As percentagens são números inteiros em constantes, para evitar erros de arredondamento como 0,1 × 3.
 - **Dois ficheiros CSV.** Os equipamentos e os contratos têm colunas diferentes. O separador é o ponto e vírgula, porque a vírgula é usada nos decimais.
-- **Erros logo no campo errado.** Um NIF repetido ou uma data impossível são recusados assim que são escritos, e só esse campo é pedido outra vez.
+- **Erros sem perder o que foi escrito.** Na consola, um NIF repetido ou uma data impossível são recusados logo, e só esse campo é pedido outra vez. Nas janelas, o erro aparece dentro do formulário, que não fecha.
 
 ### 5.1. Exemplo de cálculo
 
@@ -151,7 +185,7 @@ Uma consequência das regras do enunciado é que mais dias podem custar menos. E
 
 ## 6. Testes
 
-Os testes foram feitos com programas de teste, que comparam os resultados com valores calculados à mão. Uns usam as classes diretamente. Outros executam a aplicação e simulam o que o utilizador escreve: na linha dos menus, cada verificação é uma execução da aplicação.
+Os testes foram feitos com programas de teste, que comparam os resultados com os valores esperados. Uns usam as classes diretamente. Outros executam a aplicação e simulam o que o utilizador faz: escrevem na consola ou, nas janelas, preenchem os campos e carregam nos botões. Na linha dos menus, cada verificação é uma execução da aplicação.
 
 | Parte testada | Verificações | Passaram |
 |---|---|---|
@@ -163,7 +197,14 @@ Os testes foram feitos com programas de teste, que comparam os resultados com va
 | Consultas | 445 | 445 |
 | Exportação para CSV | 1102 | 1100 |
 | Reativar clientes | 125 | 125 |
-| **Total** | **2899** | **2891** |
+| Janelas: base e clientes | 564 | 564 |
+| Janelas: equipamentos | 5202 | 5202 |
+| Janelas: contratos, consultas e exportação | 1853 | 1853 |
+| Janelas: página inicial, contratos de um cliente, pesquisa e abrir só uma vez | 4724 | 4724 |
+| Janelas: erros nos formulários, email e escolha do que exportar | 3137 | 3137 |
+| **Total** | **18 379** | **18 371** |
+
+As verificações da consola foram repetidas depois de fazer as janelas, com os mesmos resultados.
 
 Alguns dos casos testados:
 
@@ -178,8 +219,13 @@ Alguns dos casos testados:
 | Editar o preço depois de criar o contrato | O contrato mantém o valor |
 | Terminar um contrato | O equipamento fica disponível e a caução sai do total |
 | Reativar um cliente inativo | Volta a poder fazer contratos e mantém o histórico |
-| Texto em vez de um número | Mensagem de erro e nova pergunta |
+| Texto em vez de um número | Mensagem de erro; a consola pergunta outra vez e o formulário das janelas fica aberto |
+| Email "rui@x" ou NIF com letras | Recusado, com a razão |
 | Exportar com o ficheiro bloqueado por outro programa | Mensagem de erro; o programa continua |
+| Carregar em Cancelar, em Não ou no X de um formulário ou de uma pergunta | Nada muda |
+| Pesquisar "MARTINS" e "martins" | Encontra a mesma cliente |
+| Abrir a versão com janelas duas vezes | A segunda avisa que já está aberta e termina |
+| Mesmos dados na consola e nas janelas | Custos, históricos, cauções e CSV iguais |
 
 ### 6.1. Falhas conhecidas
 
@@ -192,9 +238,13 @@ As 8 verificações que não passaram foram analisadas e aceites, porque não af
 
 ### 6.2. Limitações
 
-- Depois de começar a preencher os dados de um cliente ou de um equipamento novo, não se pode cancelar. Num contrato, só na escolha do cliente ou do equipamento e na confirmação final.
+- Na consola, depois de começar a preencher os dados de um cliente ou de um equipamento novo, não se pode cancelar. Num contrato, só na escolha do cliente ou do equipamento e na confirmação final.
 - As parcelas mostradas podem diferir 1 cêntimo do total, porque os valores só são arredondados ao mostrar.
 - Se só o ficheiro dos contratos estiver bloqueado, o dos equipamentos já foi atualizado. Basta exportar de novo.
+- Nas janelas, os textos compridos aparecem cortados nas tabelas. Uma descrição com cerca de 200 letras deixa o formulário do aluguer mais largo do que o ecrã.
+- A pesquisa distingue os acentos: "joao" não encontra "João". Procurar "ativo" também encontra "Inativo".
+- Nas janelas, responder "Não" à confirmação de um contrato perde os dados do formulário.
+- Ao criar um contrato nas janelas, escolher outra vez o equipamento desmarca o operador, quando ele é facultativo.
 
 ## 7. Dificuldades
 
@@ -203,13 +253,14 @@ As 8 verificações que não passaram foram analisadas e aceites, porque não af
 - **Erros mostrados tarde demais.** Na primeira versão dos menus, um NIF errado só era recusado no fim e perdia-se tudo o que já estava escrito. A validação passou para cada campo.
 - **Código repetido.** O ciclo dos menus, a escolha por número e a formatação dos valores apareciam em vários sítios. Deram origem às classes `Menu`, `Seletor` e `Formatacao`.
 - **Equipamentos iguais.** Com dois berbequins alugados ao mesmo cliente, não se sabia que contrato terminar. O resumo passou a mostrar o número do equipamento.
+- **Formulários das janelas.** Ao abrir, o cursor ficava no botão OK, e não no primeiro campo. Além disso, a confirmação de um contrato só mostrava os custos, sem dizer o cliente nem o equipamento. As duas coisas foram corrigidas.
 - **Diferenças entre computadores.** Num computador em inglês, os decimais saíam com ponto. Agora saem com vírgula, no ecrã e no CSV.
 
 ## 8. Conclusão
 
-A aplicação cumpre as funcionalidades pedidas: gere clientes, equipamentos e contratos, calcula os custos de cada subcategoria, faz as consultas e exporta os dados.
+A aplicação cumpre as funcionalidades pedidas: gere clientes, equipamentos e contratos, calcula os custos de cada subcategoria, faz as consultas e exporta os dados. Pode ser usada na consola ou com janelas.
 
-A herança e o polimorfismo foram os conceitos mais úteis. As regras de cada subcategoria estão na sua própria classe, e o contrato, a simulação e a exportação funcionam com qualquer equipamento sem saber de que tipo é. Para acrescentar uma subcategoria, bastaria criar uma classe nova e ajustar o menu que regista e edita equipamentos. Se ela tivesse dados próprios, seria preciso juntar também as colunas ao CSV.
+A herança e o polimorfismo foram os conceitos mais úteis. As regras de cada subcategoria estão na sua própria classe, e o contrato, a simulação e a exportação funcionam com qualquer equipamento sem saber de que tipo é. Separar as classes da empresa das que falam com o utilizador também compensou: a versão com janelas foi feita sem mudar as regras nem os cálculos. Para acrescentar uma subcategoria, seria preciso criar uma classe nova e ajustar o menu, o separador e o formulário dos equipamentos. Se ela tivesse dados próprios, seria preciso juntar também as colunas ao CSV.
 
 Como melhoria futura, os dados podiam ser guardados em ficheiro, para não se perderem ao fechar o programa.
 
@@ -236,15 +287,15 @@ Como melhoria futura, os dados podiam ser guardados em ficheiro, para não se pe
 | R17 | Mudança de estado ao criar e ao devolver | `Contrato` (construtor e `terminar`) |
 | R18 | Dados do contrato | `Contrato`, `CustoAluguer` |
 | R19 | Total = com descontos + operador + transporte | `CustoAluguer.calcularTotal` |
-| R20 | Registar, inativar e editar clientes | `MenuClientes`, `AlugaMais` |
-| R21 | Registar, editar e enviar/receber equipamentos de manutenção | `MenuEquipamentos`, `AlugaMais`, `Equipamento` |
-| R22 | Disponíveis por categoria | `AlugaMais.obterDisponiveisPorCategoria` |
-| R23 | Criar e terminar contratos | `AlugaMais.criarContrato` e `terminarContrato` |
-| R24 | Contratos ativos | `AlugaMais.obterContratosAtivos` |
-| R25 | Simular o custo discriminado | `MenuContratos.simular`, `CustoAluguer` |
-| R26 | Histórico de um cliente e de um equipamento | `AlugaMais.obterHistoricoCliente` e `obterHistoricoEquipamento` |
-| R27 | Total de cauções por tipo | `AlugaMais.calcularCaucoesPorTipo` |
-| R28 | Exportar CSV | `ExportadorCsv`, `MenuPrincipal.exportar` |
+| R20 | Registar, inativar e editar clientes | `AlugaMais`; `MenuClientes`, `PainelClientes` e `FormularioCliente` |
+| R21 | Registar, editar e enviar/receber equipamentos de manutenção | `AlugaMais`, `Equipamento`; `MenuEquipamentos`, `PainelEquipamentos` e `FormularioEquipamento` |
+| R22 | Disponíveis por categoria | `AlugaMais.obterDisponiveisPorCategoria`; `MenuEquipamentos` e `PainelEquipamentos` |
+| R23 | Criar e terminar contratos | `AlugaMais.criarContrato` e `terminarContrato`; `MenuContratos`, `PainelContratos` e `FormularioAluguer` |
+| R24 | Contratos ativos | `AlugaMais.obterContratosAtivos`; `MenuContratos` e `PainelContratos` |
+| R25 | Simular o custo discriminado | `CustoAluguer`; `MenuContratos.simular` e `PainelContratos.simular` |
+| R26 | Histórico de um cliente e de um equipamento | `AlugaMais.obterHistoricoCliente` e `obterHistoricoEquipamento`; `MenuContratos`, `PainelClientes` e `PainelEquipamentos` |
+| R27 | Total de cauções por tipo | `AlugaMais.calcularCaucoesPorTipo`; `MenuContratos` e `PainelContratos` |
+| R28 | Exportar CSV | `ExportadorCsv`; `MenuPrincipal.exportar` e `FormularioExportar` |
 | R29 | Ficheiros para compilar e executar | `src/`, com instruções em `README.md` |
 | R30 | Relatório em PDF | Este documento |
 | R31 | ZIP com o nome pedido, no Moodle | Ficheiro de entrega |

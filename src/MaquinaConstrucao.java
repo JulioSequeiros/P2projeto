@@ -1,6 +1,9 @@
 /** Categoria "Máquinas de construção": todas têm combustível e custo de transporte. */
 public abstract class MaquinaConstrucao extends Equipamento {
 
+    // Opções para escolher nas janelas.
+    public static final String[] COMBUSTIVEIS = {"Gasóleo", "Gasolina", "GPL", "Eletricidade"};
+
     private String combustivel;
     private double custoTransporteKm;
 
@@ -27,8 +30,16 @@ public abstract class MaquinaConstrucao extends Equipamento {
         return true;
     }
 
+    public String getCombustivel() {
+        return combustivel;
+    }
+
     public void setCombustivel(String combustivel) throws OperacaoInvalidaException {
         this.combustivel = Validacao.validarTexto(combustivel, "combustível");
+    }
+
+    public double getCustoTransporteKm() {
+        return custoTransporteKm;
     }
 
     public void setCustoTransporteKm(double custoTransporteKm) throws OperacaoInvalidaException {

@@ -137,7 +137,7 @@
 | Validar antes de alugar | Construtor de `Contrato` | Se algum dado estiver errado, o equipamento continua disponível | Alugar primeiro | Um erro deixava o equipamento bloqueado |
 | Polimorfismo | `temTransporte()`, `aceitaOperador()`, `exigeOperador()` | Cada equipamento diz o que se pode pedir no aluguer | `instanceof` em `CustoAluguer` | Uma subcategoria nova obrigava a mudar `CustoAluguer` |
 | Datas | `LocalDate` e `ChronoUnit.DAYS.between` | O Java trata dos meses e dos anos bissextos | Classe `Data` própria | Mais código e mais risco de erros |
-| `List` | `contratos` em `AlugaMais` | Os contratos são quase sempre percorridos: ativos, históricos, cauções e CSV | `Map`, como nos clientes | Só ajudava a terminar um contrato, que é a única pesquisa por número |
+| `List` | `contratos` em `AlugaMais` | Os contratos são quase sempre percorridos: ativos, históricos, cauções e CSV | `Map`, como nos clientes | Só ajudava a terminar um contrato, que era a única pesquisa por número nesta etapa |
 | Composição | `Seletor`, usado por três menus | Escolher por número escreve-se uma vez e só aceita o que está na lista | Copiar para cada menu | Código repetido |
 
 ### Escolhas que o enunciado não define
@@ -263,3 +263,285 @@ O enunciado só pede para registar, inativar e editar clientes (R20). Esta opç�
 - **Novo teste, depois das correções:** 125 verificações da reativação (81 às classes e 44 aos menus), todas passaram.
 - **Etapas 1 a 7:** as mesmas 2774 verificações, 2766 passaram. As 8 falhas são as já aceites. Nos testes dos menus só mudaram o número da opção "Listar clientes" e a pergunta de inativar.
 - **Total:** 2899 verificações, 2891 passaram.
+
+## Etapa 9 — Janelas: base e clientes
+
+O enunciado não pede janelas. Foram acrescentadas por decisão do aluno, e a versão da consola mantém-se.
+
+| Conceito | Onde | Porquê | Alternativa | Motivo para a rejeitar |
+|---|---|---|---|---|
+| Swing | `JanelaPrincipal`, `Painel`, `Formulario`, `Tabela` | Já vem com o JDK | JavaFX | Tinha de ser instalado em cada computador |
+| Duas classes de arranque | `Main` e `MainGrafico` | A versão da consola fica como estava | Uma pergunta ao iniciar | Obrigava a passar pela consola para abrir as janelas |
+| Reutilizar as classes da empresa | `PainelClientes` usa `AlugaMais` | As regras são as mesmas nas duas versões | Repetir as regras nas janelas | Código repetido, que podia deixar de bater certo |
+| Classe abstrata | `Painel`, com `executar(comando)` e `atualizar()` | Botões, erros e atualização são iguais em todos os separadores, como em `Menu` | Escrever tudo em cada separador | Código repetido em três classes |
+| Classe abstrata | `Formulario`, com `guardar()` | Depois de um erro, volta a abrir com o que já estava escrito | Fechar o formulário e mostrar o erro | O utilizador tinha de escrever tudo outra vez |
+| Interface `ActionListener` | `Painel.actionPerformed` | O Java chama este método quando se clica num botão | Lambdas | Fora da matéria e mais difíceis de explicar |
+| Herança de classes do Java | `Tabela` herda de `JTable` | Acrescenta só o que falta: ser de leitura e devolver o número escolhido | Configurar um `JTable` em cada separador | Código repetido |
+| Métodos `static` | `Conversao` | A consola e as janelas leem números e datas com as mesmas regras | Copiar os formatos para as janelas | Código repetido |
+
+- **`Consola`:** os formatos dos números e das datas passaram para `Conversao`. As mensagens são as mesmas.
+- **`Cliente`:** novo método `obterSituacao()`, como em `Contrato`. O texto já existia em `toString()`.
+- **Dados:** cada versão guarda os seus em memória. Não os partilham.
+- **Atualizar tudo:** depois de cada clique, a janela atualiza todos os separadores. É simples e nunca mostra dados antigos.
+- **Linha escolhida:** mantém-se depois de atualizar. A tabela procura-a pelo número, e não pela posição.
+- **Mensagens e formulários:** usam `JOptionPane`, que já traz a janela e os botões. Uma janela própria (`JDialog`) dava mais código.
+- **Cursor no primeiro campo:** o formulário abre sem botão inicial. Por isso, o Enter dentro de um campo não carrega em OK.
+- **`catch (Exception)` em `MainGrafico`:** mudar o aspeto pode lançar quatro exceções diferentes, e nenhuma impede o programa de funcionar.
+
+### Limitações aceites
+
+- Fechar a janela perde os dados sem aviso, tal como "Sair" na consola.
+- As janelas são criadas diretamente em `main`. O Swing recomenda `invokeLater`, que precisa de lambdas ou da interface `Runnable`, fora da matéria aprovada.
+- Um texto muito comprido aparece cortado na tabela. Vê-se todo ao alargar a coluna ou a janela.
+- Um texto que comece por `<html>` aparece formatado na tabela. O valor guardado está certo.
+
+### Revisão e testes
+
+- **Revisor:** nenhum problema crítico e 1 médio.
+- **Corrigido:**
+  - o formulário abria com o cursor no botão OK, e não no primeiro campo;
+  - com a tabela vazia, a mensagem pedia para escolher uma linha;
+  - um número ou uma data com espaços nas pontas seria recusado nas janelas (`Conversao` passou a retirá-los);
+  - a condição para inativar era difícil de ler;
+  - a coluna do número ocupava espaço a mais.
+- **Novo teste, depois das correções:** 564 verificações (444 às janelas e 120 a `Conversao`), todas passaram.
+- **Consola:** as mesmas 2899 verificações, 2891 passaram. As 8 falhas são as já aceites.
+
+## Etapa 10 — Janelas: equipamentos
+
+| Conceito | Onde | Porquê | Alternativa | Motivo para a rejeitar |
+|---|---|---|---|---|
+| Herança | `PainelEquipamentos` herda de `Painel` | Só diz o que faz cada botão e o que mostra a tabela | Copiar `PainelClientes` | Repetia os botões, os erros e a atualização |
+| Um formulário para as 4 subcategorias | `FormularioEquipamento` | Os seis campos comuns escrevem-se uma vez; os próprios só aparecem quando se aplicam | Um formulário por subcategoria | Quatro classes quase iguais, em vez de uma |
+| Validar antes de alterar | `editarEquipamento()` | Um erro num campo não deixa o equipamento meio alterado | Mudar um campo de cada vez | Os primeiros campos ficavam mudados e os outros não |
+| Leitura na classe comum | `lerTexto`, `lerInteiro`, `lerPositivo` e `lerNaoNegativo`, em `Formulario` | Cada mensagem de erro diz qual é o campo | Tratar os erros em cada campo | Código repetido |
+| Constante em cada subclasse | `SUBCATEGORIA` | O menu, a janela e a classe usam o mesmo texto | Escrever o texto em cada sítio | Bastava um erro de escrita para deixar de funcionar |
+| `Map` com listas | "Disponíveis por categoria" mostra uma tabela por cada chave | Reutiliza `obterDisponiveisPorCategoria()` | Separar as categorias na janela | Repetia o que `AlugaMais` já faz |
+
+- **Subcategoria:** escolhe-se antes de abrir o formulário e não se pode mudar ao editar, como na consola.
+- **Editar:** mostra todos os campos de uma vez. Na consola, escolhe-se um campo de cada vez.
+- **Ver detalhes:** mostra os dados próprios da subcategoria, que não cabem na tabela.
+- **Manutenção:** escolhe-se o equipamento na tabela. Se o estado não o permitir, aparece o erro.
+- **`instanceof` no formulário:** só para ler e mudar os dados próprios, como no menu da consola. Num registo novo ainda não há objeto, por isso compara-se a subcategoria escolhida.
+- **`get` dos dados próprios:** tinham sido apagados na etapa 7 por não terem uso. Voltaram, porque o formulário tem de mostrar os valores atuais.
+- **Repetição aceite:** registar e editar leem os mesmos seis campos. Juntá-los exigia uma classe só para os transportar.
+
+### Limitações aceites
+
+- Um texto com " | " ou muito comprido aparece mal em "Ver detalhes". O valor guardado está certo.
+- A lista das 4 subcategorias está no menu e na janela. Uma subcategoria nova obriga a mudar as duas.
+
+### Revisão e testes
+
+- **Primeira versão:** 5310 verificações do separador, todas passaram. O revisor não encontrou problemas críticos e apontou 3 médios.
+- **Corrigido:**
+  - ao editar uma máquina pesada, o erro da capacidade de carga aparecia antes dos campos anteriores;
+  - o formulário ia buscar os valores ao array do CSV (passou a usar `get`);
+  - "Não há equipamentos disponíveis" aparecia como erro;
+  - na caixa "Necessita de operador" só se podia clicar no quadrado;
+  - ao estreitar a janela, os botões podiam ficar escondidos (passou a haver um tamanho mínimo).
+- **Novo teste, depois das correções:** 5326 verificações da etapa 10 e 564 da etapa 9, todas passaram.
+- **Consola:** as mesmas 2899 verificações, 2891 passaram. As 8 falhas são as já aceites.
+
+## Etapa 11 — Janelas: contratos, consultas e exportação
+
+| Conceito | Onde | Porquê | Alternativa | Motivo para a rejeitar |
+|---|---|---|---|---|
+| Um formulário para dois usos | `FormularioAluguer` | Criar um contrato e simular pedem os mesmos dados; só o cliente é diferente | Dois formulários | Código repetido |
+| Dois construtores | `FormularioAluguer(equipamentos)` e `FormularioAluguer(clientes, equipamentos)` | O primeiro serve para simular e o segundo para criar um contrato | Um só, com `null` em vez dos clientes | Menos claro para quem o usa |
+| Polimorfismo | `ajustarCampos()` | Pergunta ao equipamento se tem transporte e operador, sem saber de que tipo é | `instanceof` | Uma subcategoria nova obrigava a mudar o formulário |
+| Interface `ActionListener` | `FormularioAluguer` e `JanelaPrincipal` | A caixa de escolha e o botão de exportar também avisam quem os trata | Outro tipo de aviso do Swing | Mais uma interface para aprender |
+| Herança e método `static` | `TabelaContratos` herda de `Tabela` e tem `criarLinhas` | Os dois históricos criam esta tabela; o separador, que já tem a sua, usa só as colunas e as linhas | Criar as linhas em cada painel | Código repetido em três sítios |
+| Métodos `static` | `Dialogo` | Mensagens, erros e perguntas aparecem sempre da mesma forma | `JOptionPane` em cada classe | Código repetido |
+| Reutilizar uma classe | `CustoAluguer` na simulação e na confirmação | O valor confirmado é o mesmo que fica no contrato | Fazer as contas na janela | Risco de valores diferentes |
+
+- **Separador "Contratos ativos":** só mostra os ativos. Os terminados veem-se nos históricos, como na consola.
+- **Históricos:** abrem-se no separador do cliente ou do equipamento, depois de escolher a linha.
+- **Operador obrigatório:** a caixa aparece marcada e bloqueada, com o texto "Obrigatório nesta máquina".
+- **KM:** o campo fica bloqueado quando o equipamento não tem transporte.
+- **Mensagem da exportação:** passou para `ExportadorCsv.MENSAGEM`, para as duas versões mostrarem o mesmo texto.
+- **`mostrarHistorico` em `Painel`:** serve só para os clientes e os equipamentos, mas assim não se repete nos dois.
+- **`obterIdentificacao()`:** novo em `Cliente` e `Equipamento`. O texto "número - nome" estava repetido em sete classes.
+- **Confirmar o contrato:** a pergunta mostra o cliente, o equipamento, as datas e os custos, porque o formulário já fechou.
+
+### Limitações aceites
+
+- Responder "Não" à confirmação perde os dados do formulário, como na consola.
+- Uma descrição muito comprida (cerca de 200 letras) deixa o formulário do aluguer mais largo do que o ecrã.
+- Escolher outra vez um equipamento na caixa desmarca o operador quando ele é facultativo. O custo do operador, na confirmação, mostra se ficou incluído.
+- Os nomes compridos aparecem cortados na tabela dos contratos.
+
+### Revisão e testes
+
+- **Primeira versão:** 1733 verificações da etapa 11, todas passaram. O revisor não encontrou problemas críticos e apontou 2 médios.
+- **Melhorado:**
+  - a confirmação do contrato só mostrava os custos;
+  - o texto "número - nome" estava repetido (passou para `obterIdentificacao()`);
+  - terminar um contrato não dava nenhum aviso;
+  - a mensagem da tabela vazia dizia "ainda", mesmo depois de já ter havido contratos;
+  - o mesmo `catch` estava repetido três vezes em `Formulario` (passou para `criarErro`).
+- **Novo teste, depois das melhorias:** 1853 verificações da etapa 11, 5326 da etapa 10 e 564 da etapa 9, todas passaram.
+- **Consola:** as mesmas 2899 verificações, 2891 passaram. As 8 falhas são as já aceites.
+- **Mesmo resultado nas duas versões:** com os mesmos dados, os custos, os históricos, as cauções e os CSV são iguais.
+- **Erros postos de propósito numa cópia (na primeira versão):** 6, todos detetados pelos testes.
+
+## Etapa 12 — Entrega com as duas versões
+
+| Decisão | Porquê | Alternativa | Motivo para a rejeitar |
+|---|---|---|---|
+| Um terceiro diagrama, só com as janelas | Cada figura mostra uma parte do programa | Juntar as janelas ao diagrama da consola | Ficava com demasiadas classes numa só figura |
+| Duas imagens das janelas no relatório | Mostram a tabela, os botões, um formulário e a confirmação | Uma imagem de cada janela | Ocupavam várias páginas e eram parecidas |
+| Requisitos com as classes das duas versões | Vê-se onde cada funcionalidade está na consola e nas janelas | Uma tabela por versão | As regras são as mesmas, por isso repetia quase tudo |
+
+- **Imagens:** foram tiradas da aplicação, com clientes e equipamentos inventados.
+- **ZIP:** tem as duas versões, e compilam-se com o mesmo comando.
+
+### Revisão e testes
+
+- **Revisor:** nenhum problema crítico, 6 médios e 12 menores, todos na documentação.
+- **Corrigido:**
+  - o relatório descrevia a validação da consola como se fosse igual nas janelas;
+  - faltava a frase do enunciado que cria a dúvida do operador ("valor total do aluguer");
+  - dizia que todos os valores esperados tinham sido calculados à mão, o que era um exagero;
+  - faltava explicar que as janelas herdam de classes do Swing;
+  - faltavam os formulários e alguns separadores na tabela de requisitos;
+  - as ligações e as legendas dos diagramas.
+- **ZIP de ensaio:** 42 ficheiros, sem dados pessoais. Extraído, compilado e executado em Git Bash, PowerShell e cmd, com `Main` e `MainGrafico`, sem falhas.
+- **Percurso completo com o código do ZIP:** 50 verificações na consola e 58 nas janelas, todas passaram. Os CSV das duas versões são iguais.
+- **Consola, com o código do ZIP:** as mesmas 2899 verificações, 2891 passaram. As 8 falhas são as já aceites.
+- **Janelas:** as verificações das etapas 9 a 11 não foram repetidas, porque o código não mudou desde então.
+- **Por confirmar:** abrir os CSV no Excel, escrever acentos na consola do IntelliJ e repetir a verificação no ZIP final.
+
+## Etapa 13 — Página inicial, logotipo e atalhos
+
+Pedida pelo aluno depois da etapa 12, só para a versão com janelas. O enunciado não a pede.
+
+A etapa 14 mudou parte disto: saiu o atalho dos equipamentos, a barra do filtro passou a título e o botão de exportar foi para a página inicial.
+
+| Conceito | Onde | Porquê | Alternativa | Motivo para a rejeitar |
+|---|---|---|---|---|
+| Bloquear um ficheiro | `InstanciaUnica` | A aplicação só abre uma vez; o Windows liberta o ficheiro ao fechar, mesmo depois de um erro | Ocupar uma porta (`ServerSocket`) | Se outro programa usasse a porta, a aplicação não abria |
+| Atributo `static` | `InstanciaUnica.ficheiro` | O ficheiro fica reservado enquanto a aplicação estiver aberta | Variável dentro do método | O Java podia fechar o ficheiro e o bloqueio perdia-se |
+| Desenhar um componente | `Logotipo` e `Cartao`, em `paintComponent` | Não são precisos ficheiros de imagem, e o comando para compilar fica igual | Ficheiro PNG | O `javac` não o copia para `out/` |
+| Herança | `Cartao` herda de `JButton` | Muda só o desenho; o clique e o teclado já funcionam | Um `JPanel` com o rato tratado à mão | Mais uma interface e não funcionava com o teclado |
+| `CardLayout` | `JanelaPrincipal` | Mostra uma página de cada vez: a inicial ou a dos separadores | Duas janelas | Obrigava a abrir e a fechar janelas |
+| Constantes | `Estilo` | As cores e as letras são iguais em todo o lado | Escrever as cores em cada classe | Mudar uma cor obrigava a mudar vários ficheiros |
+| `DefaultTableCellRenderer` | Cabeçalho azul, em `Tabela` | O aspeto do Windows não deixa mudar a cor do cabeçalho; assim troca-se quem o desenha | Deixar o cabeçalho normal | Não ficava com as cores da marca |
+| Interação entre objetos | `PainelClientes` pede a `JanelaPrincipal` para abrir os contratos do cliente | Só a janela conhece os três separadores | `PainelClientes` conhecer `PainelContratos` | Os separadores ficavam dependentes uns dos outros |
+
+- **Contratos de um cliente:** o botão "Contratos ativos", nos clientes, abre esse separador só com os contratos da pessoa escolhida. "Mostrar todos" retira o filtro.
+- **Ideias acrescentadas:** o mesmo atalho nos equipamentos, os números nos cartões e "Criar contrato" com esse cliente ou equipamento já escolhido.
+- **Abrir pela página inicial** mostra sempre todos os contratos. Ao mudar de separador, o filtro mantém-se, e a barra por cima da tabela avisa.
+- **Símbolo:** a cabeça de um parafuso com a ranhura em "+", para juntar a construção e o "Mais" do nome.
+- **Exportar:** o botão passou do fundo para o topo da página dos separadores.
+- **Contrato que não passa no filtro:** depois de o criar, o filtro sai, para o contrato novo não ficar escondido.
+- **Cliente inativo:** com o filtro nesse cliente, "Criar contrato" dá um erro. Sem isso, o formulário abria com outra pessoa escolhida.
+- **Tamanho mínimo da janela:** passou a 1080 por 520, para caberem os oito botões dos equipamentos.
+- **Consola:** não mudou.
+
+### Limitações aceites
+
+- Se a pasta temporária não estiver acessível, não se sabe se a aplicação já está aberta, e ela abre na mesma.
+- O filtro de um equipamento mostra um contrato, no máximo, porque um equipamento alugado não pode ser alugado outra vez.
+- Com um nome de cerca de 100 letras e a janela no tamanho mínimo, o botão "Mostrar todos" fica tapado. O cartão "Contratos ativos" também retira o filtro.
+- Com o filtro num equipamento que não está disponível, "Criar contrato" abre com outro. A confirmação mostra qual é.
+
+### Revisão e testes
+
+- **Revisor:** nenhum problema crítico, 3 médios e 8 menores.
+- **Corrigido:**
+  - com o filtro num cliente inativo, o formulário abria com outra pessoa escolhida;
+  - um contrato novo podia ficar escondido pelo filtro;
+  - o equipamento do filtro não vinha escolhido no formulário;
+  - o texto das cauções não dizia que contava todos os clientes;
+  - com o número 1, os cartões diziam "1 clientes ativos";
+  - as posições do desenho dos cartões não tinham nome (passaram a constantes);
+  - com a janela muito baixa, os cartões encolhiam até desaparecer.
+- **Etapa 13, depois das correções:** 2878 verificações, todas passaram. Incluem abrir a aplicação duas vezes, ao mesmo tempo e depois de terminada à força.
+- **Etapas 9, 10 e 11:** as mesmas 564, 5326 e 1853 verificações, todas passaram. Só se adaptaram à página inicial, aos botões novos, aos tamanhos e ao texto das cauções.
+- **Consola:** as mesmas 2899 verificações, 2891 passaram. As 8 falhas são as já aceites.
+- **Erros postos de propósito numa cópia:** 3, todos detetados pelos testes.
+
+## Etapa 14 — Botões e pesquisa
+
+Pedida pelo aluno depois da etapa 13, só para a versão com janelas. O enunciado não a pede.
+
+| Conceito | Onde | Porquê | Alternativa | Motivo para a rejeitar |
+|---|---|---|---|---|
+| Herança | `Botao` herda de `JButton` | Muda só o desenho; serve para os separadores, a coluna da direita e a página inicial | Mudar as cores de cada `JButton` | O aspeto do Windows não deixa mudar o fundo |
+| Classe abstrata | Pesquisa em `Painel` | Escreve-se uma vez e serve para os três separadores | Uma pesquisa em cada separador | Código repetido |
+| Redefinir um método | `limparFiltros()` | Os equipamentos limpam também a subcategoria e os contratos limpam o cliente; `super` limpa o texto | Um método diferente em cada um | "Mostrar todos" tinha de saber em que separador está |
+| `Map` | Painéis e botões dos separadores, em `JanelaPrincipal` | Pelo nome encontra-se o painel a abrir e o botão a pôr em destaque | Um atributo para cada um | Três `case` iguais; um separador novo obrigava a mudar vários métodos |
+| `CardLayout` | Separadores | Permite usar os botões da marca | `JTabbedPane` com cores | O aspeto do Windows não deixa mudar as cores |
+| `ActionListener` | Enter, "Pesquisar" e caixa da subcategoria | Já estava aprovado | Pesquisar a cada letra (`DocumentListener`) | Mais uma interface fora da matéria |
+
+- **Logotipo:** está dentro de um botão sem texto. Assim o clique e o teclado já funcionam, sem tratar do rato à mão.
+- **Topo:** "Página inicial" deu lugar ao logotipo e "Exportar para CSV" passou para a página inicial.
+- **Equipamentos:** saiu o atalho para os contratos, e com ele o filtro por equipamento. O registo e a manutenção ficaram, porque o enunciado os pede.
+- **"Ver contratos ativos":** era "Contratos ativos", mas esse nome já está no botão do separador.
+- **Pesquisa:** procura em todas as colunas da linha, sem distinguir maiúsculas. O título diz quantas linhas aparecem.
+- **Filtros:** abrir um separador mostra sempre tudo. Depois de um registo também, para o elemento novo não ficar escondido.
+- **Colunas das tabelas:** a largura passou a depender do texto, para se distinguir "Ferramenta manual" de "Ferramenta elétrica".
+- **Tamanho:** a janela abre com 1240 por 660, no mínimo 1080 por 560.
+- **Consola:** não mudou, por isso não tem pesquisa.
+
+### Limitações aceites
+
+- A pesquisa distingue os acentos: "jose" não encontra "José".
+- Pesquisar "ativo" também encontra "Inativo", porque o texto está lá dentro.
+- Uma coluna alargada à mão volta à largura calculada depois de cada operação.
+- Um nome de cliente muito comprido (cerca de 80 letras com a janela no mínimo) corta o título e esconde a quantidade.
+- A pesquisa não encontra a potência nem o combustível, porque só aparecem em "Ver detalhes".
+
+### Revisão e testes
+
+- **Revisor:** nenhum problema crítico, 2 médios e 7 menores.
+- **Corrigido:**
+  - um texto escrito sem carregar em Enter filtrava a tabela ao usar outro botão;
+  - `JanelaPrincipal` repetia o mesmo `case` para cada separador (passou a usar um `Map`);
+  - o botão "Contratos do cliente" parecia incluir os contratos terminados (passou a "Ver contratos ativos");
+  - comentários pouco claros, nomes repetidos como texto e um resto do `JTabbedPane`.
+- **Etapas 13 e 14, depois das correções:** 4724 verificações, todas passaram. As da etapa 13 foram adaptadas à interface nova.
+- **Etapas 9, 10 e 11:** as mesmas 564, 5326 e 1853 verificações, adaptadas à interface nova, todas passaram.
+- **Consola:** as mesmas 2899 verificações, 2891 passaram. As 8 falhas são as já aceites.
+- **Erros postos de propósito numa cópia:** 3, todos detetados pelos testes.
+
+## Etapa 15 — Formulários e exportação
+
+Pedida pelo aluno depois da etapa 14.
+
+| Conceito | Onde | Porquê | Alternativa | Motivo para a rejeitar |
+|---|---|---|---|---|
+| Classe abstrata | `Formulario` com uma janela própria (`JDialog`) | O erro aparece lá dentro e a janela não fecha; serve para todos os formulários | `JOptionPane`, como antes | Fecha sempre ao carregar em OK |
+| Herança | `CampoNif` herda de `JTextField` e redefine `processKeyEvent` | Avisa enquanto se escreve | `DocumentListener` ou `KeyListener` | Mais uma interface fora da matéria |
+| Validação num só sítio | `Validacao.validarEmail`, usada em `Cliente` | Vale nas duas versões, e nenhum cliente fica com um email errado | Validar só no formulário | A consola aceitava emails errados |
+| Constante com um array | `MaquinaConstrucao.COMBUSTIVEIS` | As opções são fixas | Escrever as opções no formulário | Os dados da máquina pertencem à máquina |
+| Reutilizar o que há | `FormularioExportar` herda de `Formulario` | Erros, OK e Cancelar já estavam feitos | Uma janela à parte | Código repetido |
+| `FileDialog` | `Dialogo.escolherFicheiroCsv` | É a janela do Windows: já é conhecida e pergunta antes de substituir | `JFileChooser` | Era preciso perguntar antes de substituir, e tinha um aspeto diferente das outras janelas do Windows |
+
+- **Email:** texto, `@`, texto, um ponto e pelo menos duas letras. Não se verifica se o endereço existe.
+- **Combustíveis:** gasóleo, gasolina, GPL e eletricidade. O enunciado não dá uma lista. Na consola continua a escrever-se.
+- **Exportar:** só equipamentos e contratos, como no enunciado. O botão passou a "Exportar dados".
+- **Cancelar ao guardar:** os sítios escolhem-se todos antes de escrever. Assim, ao cancelar, nenhum ficheiro é criado.
+- **Consola:** só mudaram a validação do email e a mensagem do NIF com letras. A exportação ficou igual.
+
+### Limitações aceites
+
+- A janela de guardar aparece na língua do Windows.
+- Se os equipamentos forem escritos e os contratos falharem, o primeiro ficheiro fica criado, como na consola.
+- Um email estranho mas com a forma certa, como "-@x.pt", é aceite.
+
+### Revisão e testes
+
+- **Revisor:** nenhum problema crítico, 1 médio e 6 menores.
+- **Corrigido:**
+  - a mensagem de "ficheiro aberto noutro programa" aparecia cortada na janela de exportar;
+  - o aviso do NIF podia apagar o erro de outro campo ou não voltar a aparecer;
+  - emails como "ana..silva@empresa.pt" eram aceites;
+  - código repetido em `MenuClientes`, e a mensagem da consola passou de `ExportadorCsv` para `MenuPrincipal`;
+  - encontrado pelo testador: com nomes de ficheiro compridos, a mensagem ainda perdia a última linha.
+- **Etapa 15, depois das correções:** 3137 verificações, todas passaram.
+- **Etapas 13 e 14:** as mesmas 4724 verificações, adaptadas à interface nova, todas passaram.
+- **Etapas 9, 10 e 11:** 564, 5202 e 1853 verificações, todas passaram. A etapa 10 tem menos 124, porque já não se pode escrever um combustível errado.
+- **Consola:** as mesmas 2899 verificações, 2891 passaram. As 8 falhas são as já aceites.
+- **Erros postos de propósito numa cópia:** 3, todos detetados pelos testes.

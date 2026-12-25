@@ -1,6 +1,8 @@
 /** Ferramenta sem motor, como um martelo ou um kit de ferramentas. */
 public class FerramentaManual extends Ferramenta {
 
+    public static final String SUBCATEGORIA = "Ferramenta manual";
+
     private static final int DIAS_POR_PERIODO = 30;
     private static final int PERCENTAGEM_POR_PERIODO = 10;
     private static final int PERCENTAGEM_MAXIMA = 30;
@@ -12,7 +14,7 @@ public class FerramentaManual extends Ferramenta {
 
     @Override
     public String getSubcategoria() {
-        return "Ferramenta manual";
+        return SUBCATEGORIA;
     }
 
     @Override

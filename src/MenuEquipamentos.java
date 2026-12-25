@@ -7,8 +7,8 @@ public class MenuEquipamentos extends Menu {
     private static final String[] OPCOES = {"Registar equipamento", "Editar equipamento", "Enviar para manutenção",
             "Receber de manutenção", "Ver disponíveis por categoria", "Listar todos"};
     // A ordem corresponde aos números usados em criarEquipamento.
-    private static final String[] SUBCATEGORIAS = {"Ferramenta manual", "Ferramenta elétrica",
-            "Máquina ligeira", "Máquina pesada"};
+    private static final String[] SUBCATEGORIAS = {FerramentaManual.SUBCATEGORIA, FerramentaEletrica.SUBCATEGORIA,
+            MaquinaLigeira.SUBCATEGORIA, MaquinaPesada.SUBCATEGORIA};
     private static final String[] CAMPOS_COMUNS = {"Descrição", "Marca", "Modelo", "Ano de fabrico",
             "Valor base por dia", "Valor de mercado", "Dados próprios da subcategoria"};
     private static final String[] CAMPOS_LIGEIRA = {"Combustível", "Custo de transporte por KM"};

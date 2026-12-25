@@ -1,3 +1,4 @@
+import java.io.File;
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.util.List;
@@ -22,14 +23,23 @@ public class ExportadorCsv {
             "Operador", "Custo base (€)", "Custo com descontos (€)", "Custo do operador (€)",
             "Custo de transporte (€)", "Custo total (€)", "Caução (€)"};
 
+    // Usado na consola: cria os dois ficheiros na pasta onde o programa foi executado.
     public void exportar(AlugaMais empresa) throws OperacaoInvalidaException {
-        escreverFicheiro(FICHEIRO_EQUIPAMENTOS, criarTextoEquipamentos(empresa.obterEquipamentos()));
-        escreverFicheiro(FICHEIRO_CONTRATOS, criarTextoContratos(empresa.obterContratos()));
+        exportarEquipamentos(empresa, FICHEIRO_EQUIPAMENTOS);
+        exportarContratos(empresa, FICHEIRO_CONTRATOS);
     }
 
-    private void escreverFicheiro(String nome, String texto) throws OperacaoInvalidaException {
+    public void exportarEquipamentos(AlugaMais empresa, String caminho) throws OperacaoInvalidaException {
+        escreverFicheiro(caminho, criarTextoEquipamentos(empresa.obterEquipamentos()));
+    }
+
+    public void exportarContratos(AlugaMais empresa, String caminho) throws OperacaoInvalidaException {
+        escreverFicheiro(caminho, criarTextoContratos(empresa.obterContratos()));
+    }
+
+    private void escreverFicheiro(String caminho, String texto) throws OperacaoInvalidaException {
         try {
-            PrintWriter ficheiro = new PrintWriter(nome, "UTF-8");
+            PrintWriter ficheiro = new PrintWriter(caminho, "UTF-8");
             ficheiro.print(MARCA_UTF8 + texto);
             ficheiro.close();
             // O PrintWriter não lança erros ao escrever: é preciso perguntar-lhe.
@@ -37,7 +47,7 @@ public class ExportadorCsv {
                 throw new IOException();
             }
         } catch (IOException erro) {
-            throw new OperacaoInvalidaException("Não foi possível escrever o ficheiro " + nome
+            throw new OperacaoInvalidaException("Não foi possível escrever o ficheiro " + new File(caminho).getName()
                     + ". Se estiver aberto noutro programa, feche-o e tente de novo.");
         }
     }

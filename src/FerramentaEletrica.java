@@ -1,6 +1,8 @@
 /** Ferramenta com potência em watts, como um berbequim ou uma rebarbadora. */
 public class FerramentaEletrica extends Ferramenta {
 
+    public static final String SUBCATEGORIA = "Ferramenta elétrica";
+
     private static final int DIAS_POR_PERIODO = 30;
     private static final int PERCENTAGEM_POR_PERIODO = 5;
     private static final int PERCENTAGEM_MAXIMA = 15;
@@ -16,12 +18,16 @@ public class FerramentaEletrica extends Ferramenta {
 
     @Override
     public String getSubcategoria() {
-        return "Ferramenta elétrica";
+        return SUBCATEGORIA;
     }
 
     @Override
     public int calcularPercentagemDesconto(int dias) {
         return calcularPercentagemPorPeriodos(dias, DIAS_POR_PERIODO, PERCENTAGEM_POR_PERIODO, PERCENTAGEM_MAXIMA);
+    }
+
+    public int getPotencia() {
+        return potencia;
     }
 
     public void setPotencia(int potencia) throws OperacaoInvalidaException {

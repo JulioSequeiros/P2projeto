@@ -179,6 +179,11 @@ public abstract class Equipamento {
         this.valorMercado = Validacao.validarPositivo(valorMercado, "valor de mercado");
     }
 
+    // Para listas e mensagens, por exemplo "2 - Grua".
+    public String obterIdentificacao() {
+        return numero + " - " + descricao;
+    }
+
     @Override
     public String toString() {
         return "N.º " + numero + " | " + getSubcategoria() + " | " + descricao + " | " + marca + " " + modelo

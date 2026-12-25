@@ -110,15 +110,14 @@ public class MenuContratos extends Menu {
         LocalDate dataFim = lerDataFim(dataInicio);
         double km = lerKm(equipamento);
         boolean comOperador = lerOperador(equipamento);
-        consola.mostrar("Simulação para o equipamento n.º " + equipamento.getNumero()
-                + " - " + equipamento.getDescricao() + ":");
+        consola.mostrar("Simulação para o equipamento n.º " + equipamento.obterIdentificacao() + ":");
         consola.mostrar(new CustoAluguer(equipamento, dataInicio, dataFim, km, comOperador).toString());
     }
 
     private void mostrarHistoricoCliente() throws OperacaoInvalidaException {
         Cliente cliente = seletor.pedirCliente(empresa.obterClientes(), "Ainda não há clientes registados.");
         if (cliente != null) {
-            consola.mostrar("Histórico do cliente n.º " + cliente.getNumero() + " - " + cliente.getNome() + ":");
+            consola.mostrar("Histórico do cliente n.º " + cliente.obterIdentificacao() + ":");
             mostrarHistorico(empresa.obterHistoricoCliente(cliente));
         }
     }
@@ -127,8 +126,7 @@ public class MenuContratos extends Menu {
         Equipamento equipamento = seletor.pedirEquipamento(empresa.obterEquipamentos(),
                 "Ainda não há equipamentos registados.");
         if (equipamento != null) {
-            consola.mostrar("Histórico do equipamento n.º " + equipamento.getNumero()
-                    + " - " + equipamento.getDescricao() + ":");
+            consola.mostrar("Histórico do equipamento n.º " + equipamento.obterIdentificacao() + ":");
             mostrarHistorico(empresa.obterHistoricoEquipamento(equipamento));
         }
     }

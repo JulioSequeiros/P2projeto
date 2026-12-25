@@ -20,6 +20,12 @@ Tudo o que não estiver nesta lista só pode ser usado depois de o aluno o aprov
 - Datas (`LocalDate`, `ChronoUnit`): os dias de aluguer são a diferença entre duas datas.
 - Escrita em ficheiros de texto (`PrintWriter`): exportação para CSV.
 - Exceções (`try/catch`, `throw`, exceção própria): fator de valorização no enunciado.
+- Swing (`JFrame`, `JPanel`, `JTable`, `JOptionPane`...): versão com janelas, além da consola.
+- Implementar uma interface do Java (`implements ActionListener`): cliques nos botões, sem lambdas.
+- Bloquear um ficheiro (`RandomAccessFile`, `tryLock`): a versão com janelas só abre uma vez.
+- Desenho em Java (`paintComponent`, `Graphics2D`): logotipo, cartões da página inicial e botões.
+- Reagir a cada tecla (`processKeyEvent`): aviso de letras no NIF enquanto se escreve.
+- Janela do Windows para guardar (`FileDialog`): escolher onde fica o ficheiro exportado.
 
 O plano aprovado, com as decisões sobre as dúvidas do enunciado, está em `docs/PLANO.md`.
 
@@ -44,7 +50,10 @@ Na raiz do projeto (JDK 26):
 ```
 javac -encoding UTF-8 -d out src/*.java
 java -cp out Main
+java -cp out MainGrafico
 ```
+
+`Main` abre a versão da consola e `MainGrafico` a versão com janelas.
 
 A pasta `out/` está no `.gitignore`. Nos testes, compilar para uma pasta temporária.
 

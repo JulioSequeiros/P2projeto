@@ -95,8 +95,8 @@ public class Contrato {
 
     // Numa só linha, para listas.
     public String obterResumo() {
-        return "N.º " + numero + " | cliente n.º " + cliente.getNumero() + " - " + cliente.getNome()
-                + " | equipamento n.º " + equipamento.getNumero() + " - " + equipamento.getDescricao()
+        return "N.º " + numero + " | cliente n.º " + cliente.obterIdentificacao()
+                + " | equipamento n.º " + equipamento.obterIdentificacao()
                 + " | " + Formatacao.formatarData(dataInicio) + " a " + Formatacao.formatarData(dataFim)
                 + " | total: " + Formatacao.formatarEuros(custo.calcularTotal()) + " | " + obterSituacao();
     }
@@ -108,8 +108,8 @@ public class Contrato {
             transporte = Formatacao.formatarDecimal(km) + " KM";
         }
         return "Contrato n.º " + numero + " (" + obterSituacao() + ")"
-                + "\nCliente: n.º " + cliente.getNumero() + " - " + cliente.getNome()
-                + "\nEquipamento: n.º " + equipamento.getNumero() + " - " + equipamento.getDescricao()
+                + "\nCliente: n.º " + cliente.obterIdentificacao()
+                + "\nEquipamento: n.º " + equipamento.obterIdentificacao()
                 + " (" + equipamento.getSubcategoria() + ")"
                 + "\nInício: " + Formatacao.formatarData(dataInicio) + " | Fim: " + Formatacao.formatarData(dataFim)
                 + "\nTransporte: " + transporte

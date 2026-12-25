@@ -1,6 +1,8 @@
 /** Máquina de construção pesada, como uma grua ou uma retroescavadora. */
 public class MaquinaPesada extends MaquinaConstrucao {
 
+    public static final String SUBCATEGORIA = "Máquina pesada";
+
     private static final int MAXIMO_DIAS_SEM_DESCONTO = 90;
     private static final int PERCENTAGEM_DESCONTO = 20;
     private static final int PERCENTAGEM_OPERADOR = 30;
@@ -19,7 +21,7 @@ public class MaquinaPesada extends MaquinaConstrucao {
 
     @Override
     public String getSubcategoria() {
-        return "Máquina pesada";
+        return SUBCATEGORIA;
     }
 
     @Override
@@ -47,6 +49,10 @@ public class MaquinaPesada extends MaquinaConstrucao {
     @Override
     public boolean exigeOperador() {
         return necessitaOperador;
+    }
+
+    public double getCapacidadeCarga() {
+        return capacidadeCarga;
     }
 
     public void setCapacidadeCarga(double capacidadeCarga) throws OperacaoInvalidaException {

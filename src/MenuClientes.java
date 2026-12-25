@@ -42,7 +42,7 @@ public class MenuClientes extends Menu {
         String nome = consola.lerTexto("Nome");
         String nif = lerNif(null);
         String telefone = consola.lerTexto("Telefone");
-        String email = consola.lerTexto("Email");
+        String email = lerEmail(null);
         String morada = consola.lerTexto("Morada");
         Cliente cliente = empresa.registarCliente(nome, nif, telefone, email, morada);
         consola.mostrar("Cliente registado: " + cliente);
@@ -57,7 +57,7 @@ public class MenuClientes extends Menu {
         String nome = consola.lerTextoOuManter("Nome", cliente.getNome());
         String nif = lerNif(cliente);
         String telefone = consola.lerTextoOuManter("Telefone", cliente.getTelefone());
-        String email = consola.lerTextoOuManter("Email", cliente.getEmail());
+        String email = lerEmail(cliente.getEmail());
         String morada = consola.lerTextoOuManter("Morada", cliente.getMorada());
         empresa.editarCliente(cliente.getNumero(), nome, nif, telefone, email, morada);
         consola.mostrar("Cliente alterado: " + cliente);
@@ -109,12 +109,11 @@ public class MenuClientes extends Menu {
     private String lerNif(Cliente clienteAtual) {
         while (true) {
             try {
-                String nif;
-                if (clienteAtual == null) {
-                    nif = consola.lerTexto("NIF");
-                } else {
-                    nif = consola.lerTextoOuManter("NIF", clienteAtual.getNif());
+                String nifAtual = null;
+                if (clienteAtual != null) {
+                    nifAtual = clienteAtual.getNif();
                 }
+                String nif = lerCampo("NIF", nifAtual);
                 Validacao.validarNif(nif);
                 empresa.verificarNifLivre(nif, clienteAtual);
                 return nif;
@@ -122,5 +121,24 @@ public class MenuClientes extends Menu {
                 consola.mostrarErro(erro.getMessage());
             }
         }
+    }
+
+    // Repete até o email ser válido. Num registo novo, emailAtual é null.
+    private String lerEmail(String emailAtual) {
+        while (true) {
+            try {
+                return Validacao.validarEmail(lerCampo("Email", emailAtual));
+            } catch (OperacaoInvalidaException erro) {
+                consola.mostrarErro(erro.getMessage());
+            }
+        }
+    }
+
+    // Ao editar, Enter mantém o valor atual. Num registo novo, valorAtual é null.
+    private String lerCampo(String campo, String valorAtual) {
+        if (valorAtual == null) {
+            return consola.lerTexto(campo);
+        }
+        return consola.lerTextoOuManter(campo, valorAtual);
     }
 }
