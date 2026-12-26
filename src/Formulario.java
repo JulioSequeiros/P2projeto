@@ -15,6 +15,7 @@ import javax.swing.JPanel;
 import javax.swing.JTextArea;
 import javax.swing.JTextField;
 import javax.swing.KeyStroke;
+import javax.swing.MenuSelectionManager;
 
 /** Parte comum aos formulários: os campos, a mensagem de erro e os botões OK e Cancelar. */
 public abstract class Formulario extends JPanel implements ActionListener {
@@ -84,7 +85,7 @@ public abstract class Formulario extends JPanel implements ActionListener {
     @Override
     public void actionPerformed(ActionEvent evento) {
         if (evento.getActionCommand().equals(CANCELAR)) {
-            janela.dispose();
+            cancelar();
             return;
         }
         try {
@@ -93,6 +94,16 @@ public abstract class Formulario extends JPanel implements ActionListener {
             janela.dispose();
         } catch (OperacaoInvalidaException erro) {
             mostrarMensagem(erro.getMessage());
+        }
+    }
+
+    // Com uma lista ou um calendário aberto, Esc fecha só isso e não o formulário.
+    private void cancelar() {
+        MenuSelectionManager abertos = MenuSelectionManager.defaultManager();
+        if (abertos.getSelectedPath().length > 0) {
+            abertos.clearSelectedPath();
+        } else {
+            janela.dispose();
         }
     }
 
@@ -115,6 +126,23 @@ public abstract class Formulario extends JPanel implements ActionListener {
         JTextField campo = new JTextField(LARGURA_TEXTO);
         adicionar(nome, campo);
         return campo;
+    }
+
+    protected CampoData adicionarData(String nome) {
+        CampoData campo = new CampoData();
+        adicionar(nome, campo);
+        return campo;
+    }
+
+    // Para um formulário sem campos: uma explicação e, por baixo, os componentes lado a lado.
+    protected void adicionarLadoALado(String explicacao, JComponent[] componentes) {
+        JPanel linha = new JPanel(new GridLayout(1, 0, ESPACO, 0));
+        for (JComponent componente : componentes) {
+            linha.add(componente);
+        }
+        campos.setLayout(new BorderLayout(0, ESPACO));
+        campos.add(new JLabel(explicacao), BorderLayout.NORTH);
+        campos.add(linha, BorderLayout.CENTER);
     }
 
     protected void adicionar(String nome, JComponent campo) {
@@ -145,16 +173,16 @@ public abstract class Formulario extends JPanel implements ActionListener {
         return Validacao.validarNaoNegativo(lerDecimal(campo), campo.getName());
     }
 
-    protected LocalDate lerData(JTextField campo) throws OperacaoInvalidaException {
+    protected LocalDate lerData(CampoData campo) throws OperacaoInvalidaException {
         try {
-            return Conversao.converterData(campo.getText());
+            return Conversao.converterData(campo.getTexto());
         } catch (OperacaoInvalidaException erro) {
             throw criarErro(campo, erro);
         }
     }
 
     // Junta o nome do campo à mensagem, para se saber qual está errado.
-    private OperacaoInvalidaException criarErro(JTextField campo, OperacaoInvalidaException erro) {
+    private OperacaoInvalidaException criarErro(JComponent campo, OperacaoInvalidaException erro) {
         return new OperacaoInvalidaException(campo.getName() + ": " + erro.getMessage());
     }
 

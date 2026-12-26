@@ -70,12 +70,21 @@ public class FormularioEquipamento extends Formulario {
         }
         if (equipamento instanceof MaquinaConstrucao) {
             MaquinaConstrucao maquina = (MaquinaConstrucao) equipamento;
-            combustivel.setSelectedItem(maquina.getCombustivel());
+            escolherCombustivel(maquina.getCombustivel());
             custoTransporteKm.setText(Formatacao.formatarDecimal(maquina.getCustoTransporteKm()));
         }
         if (equipamento instanceof MaquinaPesada) {
             capacidadeCarga.setText(Formatacao.formatarDecimal(((MaquinaPesada) equipamento).getCapacidadeCarga()));
             necessitaOperador.setSelected(equipamento.exigeOperador());
+        }
+    }
+
+    // Na consola escreve-se qualquer combustível. Se não estiver na caixa, junta-se, para não ser trocado por outro.
+    private void escolherCombustivel(String atual) {
+        combustivel.setSelectedItem(atual);
+        if (!combustivel.getSelectedItem().equals(atual)) {
+            combustivel.addItem(atual);
+            combustivel.setSelectedItem(atual);
         }
     }
 

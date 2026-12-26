@@ -15,7 +15,7 @@ A "Aluga Mais" é uma empresa que aluga equipamentos para construção. Este tra
 
 O ponto principal do problema é que cada tipo de equipamento tem regras próprias de desconto, transporte e operador. A solução usa herança e polimorfismo para que cada classe trate só das suas regras.
 
-A aplicação tem 45 classes e cumpre todas as funcionalidades pedidas. Este relatório explica como o enunciado foi analisado, como as classes foram organizadas, que decisões foram tomadas e como o programa foi testado.
+A aplicação tem 50 classes e cumpre todas as funcionalidades pedidas. Este relatório explica como o enunciado foi analisado, como as classes foram organizadas, que decisões foram tomadas e como o programa foi testado.
 
 ## 2. Análise do enunciado e requisitos
 
@@ -53,7 +53,7 @@ O enunciado deixa alguns pontos em aberto. Foram estas as interpretações escol
 | O operador é sempre cobrado? | É obrigatório se a máquina necessita dele; se não, o cliente escolhe | O contrato regista a "presença de operador" |
 | O que é o "tipo de equipamento" nas cauções? | As 4 subcategorias, só com contratos ativos | Uma caução deixa de estar depositada quando o contrato termina |
 | Devolver mais cedo ou mais tarde muda o custo? | Não, o custo do contrato mantém-se | O enunciado não prevê novo cálculo |
-| Os dados ficam guardados ao fechar? | Não | Não é pedido; a exportação é só para consulta |
+| Os dados ficam guardados ao fechar? | Sim, depois de cada operação | Não é pedido, mas sem isso perdia-se o trabalho ao fechar |
 
 O enunciado também fala em "restrições de aluguer" de cada subcategoria, mas a única que indica é o equipamento estar disponível. Não foram inventadas outras.
 
@@ -75,12 +75,13 @@ A Figura 2 mostra estas classes. Todos os menus herdam de `Menu`, que mostra as 
 
 `Consola` é a única classe que lê e escreve na consola. `Seletor` mostra uma lista e pede um elemento pelo número.
 
-Há ainda cinco classes de apoio, usadas também pelas janelas:
+Há ainda seis classes de apoio, usadas também pelas janelas:
 
 - `Validacao` verifica textos, números, NIF, email e ano;
 - `Conversao` transforma o texto escrito em números e datas;
 - `Formatacao` escreve decimais, euros e datas sempre da mesma forma;
-- `ExportadorCsv` cria os dois ficheiros CSV;
+- `ExportadorCsv` cria os ficheiros CSV;
+- `Armazenamento` guarda a empresa num ficheiro e volta a lê-la;
 - `OperacaoInvalidaException` leva a mensagem de erro até ao menu ou à janela.
 
 ![Figura 1 — Classes da empresa. O itálico indica classes e métodos abstratos, e o sublinhado indica métodos `static`. Só estão os atributos e métodos principais: faltam, por exemplo, os construtores, as constantes e a maioria dos métodos get e set.](diagrama-dominio.png)
@@ -91,13 +92,13 @@ Há ainda cinco classes de apoio, usadas também pelas janelas:
 
 As janelas foram feitas com Swing, que já vem com o Java. `Main` abre a versão da consola e `MainGrafico` abre a versão com janelas.
 
-A aplicação abre numa página inicial (Figura 4), com um cartão para cada separador e o botão de exportar. O logotipo, no topo dos separadores, volta a essa página. `InstanciaUnica` não deixa abrir a versão com janelas duas vezes.
+A aplicação abre numa página inicial (Figura 4), com um cartão para cada separador e o botão de exportar. O logotipo, no topo dos separadores, volta a essa página. `InstanciaUnica` só deixa abrir a aplicação uma vez.
 
 A organização, na Figura 3, é parecida com a dos menus. `JanelaPrincipal` tem a página inicial e três separadores, e todos os separadores herdam de `Painel`, que cria os botões, faz a pesquisa, trata os erros e atualiza a tabela. Cada separador só diz o que faz cada botão e o que mostra a tabela. Nos clientes, o botão "Ver contratos ativos" abre o separador dos contratos só com os da pessoa escolhida (Figura 5). Nos equipamentos, uma caixa de escolha mostra só uma subcategoria.
 
-Os formulários herdam de `Formulario`. Se houver um erro, o formulário fica aberto, com a mensagem a vermelho e o que já estava escrito. A Figura 6 mostra o formulário de um contrato. `CampoNif` avisa logo que se escreve uma letra no NIF. `FormularioExportar` deixa escolher o que se exporta e onde se guarda. `Tabela` mostra as listas e `Dialogo` mostra as mensagens e as perguntas. `Logotipo`, `Cartao`, `Botao` e `Estilo` tratam do aspeto.
+Os formulários herdam de `Formulario`. Se houver um erro, o formulário fica aberto, com a mensagem a vermelho e o que já estava escrito. A Figura 6 mostra o formulário de um contrato. `CampoNif` avisa logo que se escreve uma letra no NIF. Num aluguer, `CampoPesquisa` filtra os clientes e os equipamentos da subcategoria escolhida, e `CampoData` abre um `Calendario` para escolher as datas. `FormularioExportar` deixa escolher o que se exporta e onde se guarda. `Tabela` mostra as listas e `Dialogo` mostra as mensagens e as perguntas. `BotaoAlternar` é um botão que fica ligado ou desligado. `Logotipo`, `Cartao`, `Botao` e `Estilo` tratam do aspeto.
 
-Estas classes herdam de classes do Swing, que já sabem desenhar-se no ecrã: `JanelaPrincipal` de `JFrame`, `Painel`, `PaginaInicial` e `Formulario` de `JPanel`, `Tabela` de `JTable`, `CampoNif` de `JTextField`, `Cartao` e `Botao` de `JButton` e `Logotipo` de `JComponent`.
+Estas classes herdam de classes do Swing, que já sabem desenhar-se no ecrã: `JanelaPrincipal` de `JFrame`, `Painel`, `PaginaInicial`, `Formulario` e `CampoData` de `JPanel`, `Tabela` de `JTable`, `CampoNif` e `CampoPesquisa` de `JTextField`, `Calendario` de `JPopupMenu`, `Cartao` e `Botao` de `JButton` e `Logotipo` de `JComponent`.
 
 ![Figura 3 — Classes das janelas. Só estão os atributos, os métodos e as ligações principais.](diagrama-janelas.png)
 
@@ -138,7 +139,8 @@ Nas janelas, `FormularioAluguer` substitui o primeiro passo e `PainelContratos` 
 | Swing | `JanelaPrincipal`, `Painel`, `Tabela`, `Formulario` | Já vem com o Java | JavaFX: tinha de ser instalado em cada computador |
 | Interface `ActionListener` | `Painel`, `JanelaPrincipal`, `Formulario` | O Java chama `actionPerformed` quando se clica num botão ou se muda uma escolha | Lambdas: mais difíceis de explicar e fora da matéria |
 | Desenho | `paintComponent`, em `Logotipo`, `Cartao` e `Botao` | O logotipo não precisa de um ficheiro de imagem | PNG: o comando para compilar não o copiava |
-| Bloqueio de um ficheiro | `InstanciaUnica` | A versão com janelas só abre uma vez | Ocupar uma porta: outro programa podia estar a usá-la |
+| Bloqueio de um ficheiro | `InstanciaUnica` | A aplicação só abre uma vez, para uma não apagar o que a outra guardou | Ocupar uma porta: outro programa podia estar a usá-la |
+| Guardar objetos num ficheiro | `Armazenamento`; `Serializable` nas classes da empresa | Guarda tudo de uma vez, com as ligações entre os objetos | Ficheiros de texto: era preciso converter cada linha |
 
 O `instanceof` só é usado para editar equipamentos, no menu e no formulário, porque cada subcategoria tem campos diferentes para perguntar.
 
@@ -160,13 +162,14 @@ Cada subclasse responde com a sua percentagem. Para 100 dias, uma ferramenta man
 - **A mesma classe para simular e contratar.** `CustoAluguer` só faz contas e não altera o equipamento. Com os mesmos dados, a simulação dá o mesmo valor que o contrato.
 - **Inativar em vez de apagar.** Um cliente inativo não faz novos contratos, mas mantém o histórico e os contratos em curso.
 - **Reativar um cliente.** O enunciado só pede para o inativar. A opção foi acrescentada porque um cliente inativado por engano, ou que voltasse mais tarde, nunca mais podia fazer contratos. Também não podia ser registado de novo, porque o NIF já existia.
-- **Versão com janelas.** O enunciado não a pede, mas valoriza a facilidade de interação. A da consola manteve-se. Cada versão guarda os seus dados em memória e não os partilha com a outra.
+- **Versão com janelas.** O enunciado não a pede, mas valoriza a facilidade de interação. A da consola manteve-se. As duas partilham os mesmos dados guardados.
+- **Guardar os dados.** O enunciado não o pede. A empresa é guardada inteira num ficheiro depois de cada operação. Escreve-se primeiro num ficheiro novo e só depois se apaga o antigo, para uma falha a meio não estragar os dados. Se o ficheiro estiver estragado, a aplicação avisa e não abre, para não o substituir.
 - **Contratos de um cliente.** Dos clientes passa-se logo para os contratos ativos da pessoa escolhida. O título diz de quem são, e "Mostrar todos" volta à lista completa.
-- **Exportar.** Na consola, os dois ficheiros ficam na pasta do programa. Nas janelas, escolhe-se o que exportar e onde guardar, na janela do próprio Windows.
+- **Exportar.** O enunciado pede os equipamentos e os contratos; juntaram-se os clientes. Na consola, os três ficheiros ficam na pasta do programa. Nas janelas, escolhe-se o que exportar e onde guardar, na janela do próprio Windows.
 - **Pesquisa.** Está em `Painel`, por isso serve para os clientes, os equipamentos e os contratos. Procura o texto em todas as colunas da tabela.
 - **Logotipo.** É a cabeça de um parafuso com a ranhura em "+", para juntar a construção e o "Mais" do nome.
 - **Percentagens inteiras.** As percentagens são números inteiros em constantes, para evitar erros de arredondamento como 0,1 × 3.
-- **Dois ficheiros CSV.** Os equipamentos e os contratos têm colunas diferentes. O separador é o ponto e vírgula, porque a vírgula é usada nos decimais.
+- **Um ficheiro CSV para cada tipo.** Os clientes, os equipamentos e os contratos têm colunas diferentes. O separador é o ponto e vírgula, porque a vírgula é usada nos decimais.
 - **Erros sem perder o que foi escrito.** Na consola, um NIF repetido ou uma data impossível são recusados logo, e só esse campo é pedido outra vez. Nas janelas, o erro aparece dentro do formulário, que não fecha.
 
 ### 5.1. Exemplo de cálculo
@@ -197,14 +200,19 @@ Os testes foram feitos com programas de teste, que comparam os resultados com os
 | Consultas | 445 | 445 |
 | Exportação para CSV | 1102 | 1100 |
 | Reativar clientes | 125 | 125 |
-| Janelas: base e clientes | 564 | 564 |
-| Janelas: equipamentos | 5202 | 5202 |
-| Janelas: contratos, consultas e exportação | 1853 | 1853 |
-| Janelas: página inicial, contratos de um cliente, pesquisa e abrir só uma vez | 4724 | 4724 |
-| Janelas: erros nos formulários, email e escolha do que exportar | 3137 | 3137 |
-| **Total** | **18 379** | **18 371** |
+| Janelas: base e clientes | 516 | 516 |
+| Janelas: equipamentos | 5187 | 5187 |
+| Janelas: contratos, consultas e exportação | 1858 | 1858 |
+| Janelas: página inicial, contratos de um cliente e pesquisa | 4662 | 4662 |
+| Janelas: erros nos formulários, email e escolha do que exportar | 3152 | 3152 |
+| Janelas: pesquisa, subcategoria e calendário no aluguer | 5651 | 5651 |
+| Janelas: guardar cada operação, botões que ligam e desligam e exportar clientes | 765 | 765 |
+| Dados partilhados entre a consola e as janelas | 657 | 657 |
+| Falhas ao guardar e ao ler | 123 | 122 |
+| Abrir a aplicação duas vezes | 123 | 123 |
+| **Total** | **25 593** | **25 584** |
 
-As verificações da consola foram repetidas depois de fazer as janelas, com os mesmos resultados.
+As verificações da consola foram repetidas depois de guardar os dados em ficheiro, com os mesmos resultados. No fim, corrigiram-se o Enter na janela de exportar e um erro ao ler ficheiros estragados. Repetiram-se então as verificações ligadas a essas partes, e não todas.
 
 Alguns dos casos testados:
 
@@ -224,24 +232,28 @@ Alguns dos casos testados:
 | Exportar com o ficheiro bloqueado por outro programa | Mensagem de erro; o programa continua |
 | Carregar em Cancelar, em Não ou no X de um formulário ou de uma pergunta | Nada muda |
 | Pesquisar "MARTINS" e "martins" | Encontra a mesma cliente |
-| Abrir a versão com janelas duas vezes | A segunda avisa que já está aberta e termina |
+| Abrir a aplicação duas vezes | A segunda termina sem mexer nos dados |
+| Fechar e voltar a abrir | Os clientes, equipamentos e contratos continuam lá |
+| Terminar o programa à força, 24 vezes, enquanto guardava | Abriu sempre com a última versão guardada ou com a seguinte |
+| Ficheiro de dados vazio, cortado ou de outro tipo | Mensagem de erro; o ficheiro não é alterado |
 | Mesmos dados na consola e nas janelas | Custos, históricos, cauções e CSV iguais |
 
 ### 6.1. Falhas conhecidas
 
-As 8 verificações que não passaram foram analisadas e aceites, porque não afetam o uso normal:
+As 9 verificações que não passaram foram analisadas e aceites, porque não afetam o uso normal:
 
 - **4 na numeração dos equipamentos:** se um registo falhar, o número pode ser saltado. Os números continuam a ser únicos.
 - **1 na caução:** fica infinita com o maior número que um `double` pode guardar.
 - **1 nos textos:** um texto só com espaços especiais (U+00A0) não é detetado como vazio.
 - **2 no formato dos números:** num computador com formato regional árabe, os algarismos saem em árabe.
+- **1 nos dados guardados:** se um valor do ficheiro for alterado por fora, a aplicação pode abri-lo com esse valor errado. Só deteta estragos que impeçam a leitura.
 
 ### 6.2. Limitações
 
 - Na consola, depois de começar a preencher os dados de um cliente ou de um equipamento novo, não se pode cancelar. Num contrato, só na escolha do cliente ou do equipamento e na confirmação final.
 - As parcelas mostradas podem diferir 1 cêntimo do total, porque os valores só são arredondados ao mostrar.
-- Se só o ficheiro dos contratos estiver bloqueado, o dos equipamentos já foi atualizado. Basta exportar de novo.
-- Nas janelas, os textos compridos aparecem cortados nas tabelas. Uma descrição com cerca de 200 letras deixa o formulário do aluguer mais largo do que o ecrã.
+- Se um dos ficheiros CSV estiver bloqueado, os anteriores já foram atualizados. Basta exportar de novo.
+- Nas janelas, os textos compridos aparecem cortados nas tabelas e nas caixas de escolha.
 - A pesquisa distingue os acentos: "joao" não encontra "João". Procurar "ativo" também encontra "Inativo".
 - Nas janelas, responder "Não" à confirmação de um contrato perde os dados do formulário.
 - Ao criar um contrato nas janelas, escolher outra vez o equipamento desmarca o operador, quando ele é facultativo.
@@ -262,7 +274,7 @@ A aplicação cumpre as funcionalidades pedidas: gere clientes, equipamentos e c
 
 A herança e o polimorfismo foram os conceitos mais úteis. As regras de cada subcategoria estão na sua própria classe, e o contrato, a simulação e a exportação funcionam com qualquer equipamento sem saber de que tipo é. Separar as classes da empresa das que falam com o utilizador também compensou: a versão com janelas foi feita sem mudar as regras nem os cálculos. Para acrescentar uma subcategoria, seria preciso criar uma classe nova e ajustar o menu, o separador e o formulário dos equipamentos. Se ela tivesse dados próprios, seria preciso juntar também as colunas ao CSV.
 
-Como melhoria futura, os dados podiam ser guardados em ficheiro, para não se perderem ao fechar o programa.
+Como melhoria futura, a pesquisa podia ignorar os acentos.
 
 ## Anexo — Requisitos e onde foram cumpridos
 

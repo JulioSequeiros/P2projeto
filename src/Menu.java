@@ -4,22 +4,25 @@ public abstract class Menu {
     private String titulo;
     private String[] opcoes;
     private String textoSaida;
+    private AlugaMais empresa;
     private Consola consola;
 
-    public Menu(String titulo, String[] opcoes, String textoSaida, Consola consola) {
+    public Menu(String titulo, String[] opcoes, String textoSaida, AlugaMais empresa, Consola consola) {
         this.titulo = titulo;
         this.opcoes = opcoes;
         this.textoSaida = textoSaida;
+        this.empresa = empresa;
         this.consola = consola;
     }
 
-    // Um erro numa operação é mostrado aqui e o menu continua a funcionar.
+    // Guarda os dados depois de cada operação. Um erro é mostrado aqui e o menu continua a funcionar.
     public void mostrar() {
         int opcao;
         do {
             opcao = consola.escolherOpcao(titulo, opcoes, textoSaida);
             try {
                 executar(opcao);
+                Armazenamento.guardar(empresa);
             } catch (OperacaoInvalidaException erro) {
                 consola.mostrarErro(erro.getMessage());
             }

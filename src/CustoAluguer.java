@@ -1,8 +1,11 @@
+import java.io.Serializable;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 
 /** Custo discriminado de um aluguer. Depois de calculado, já não muda. */
-public class CustoAluguer {
+public class CustoAluguer implements Serializable {
+
+    private static final long serialVersionUID = 1L; // versão do que se guarda no ficheiro
 
     private int dias;
     private int percentagemDesconto;

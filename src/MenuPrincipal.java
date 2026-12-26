@@ -2,8 +2,8 @@
 public class MenuPrincipal extends Menu {
 
     private static final String[] OPCOES = {"Clientes", "Equipamentos", "Contratos", "Exportar para CSV"};
-    private static final String MENSAGEM_EXPORTAR = "Ficheiros criados: " + ExportadorCsv.FICHEIRO_EQUIPAMENTOS
-            + " e " + ExportadorCsv.FICHEIRO_CONTRATOS + ". Se já existiam, foram substituídos."
+    private static final String MENSAGEM_EXPORTAR = "Ficheiros criados: " + ExportadorCsv.FICHEIRO_CLIENTES
+            + ", " + ExportadorCsv.FICHEIRO_EQUIPAMENTOS + " e " + ExportadorCsv.FICHEIRO_CONTRATOS + ". Se já existiam, foram substituídos."
             + "\nEstão na pasta onde o programa foi executado (no IntelliJ, a pasta do projeto).";
 
     private AlugaMais empresa;
@@ -13,7 +13,7 @@ public class MenuPrincipal extends Menu {
     private MenuContratos menuContratos;
 
     public MenuPrincipal(AlugaMais empresa, Consola consola) {
-        super("Aluga Mais", OPCOES, "Sair", consola);
+        super("Aluga Mais", OPCOES, "Sair", empresa, consola);
         this.empresa = empresa;
         this.consola = consola;
         this.menuClientes = new MenuClientes(empresa, consola);

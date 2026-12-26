@@ -1,3 +1,4 @@
+import java.io.Serializable;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -5,7 +6,9 @@ import java.util.List;
 import java.util.Map;
 
 /** A empresa: guarda os clientes, os equipamentos e os contratos e aplica as regras que envolvem vários objetos. */
-public class AlugaMais {
+public class AlugaMais implements Serializable {
+
+    private static final long serialVersionUID = 1L; // versão do que se guarda no ficheiro
 
     // A chave é o número de cada um. O LinkedHashMap é um Map que mantém a ordem de registo.
     private Map<Integer, Cliente> clientes = new LinkedHashMap<>();
@@ -146,6 +149,19 @@ public class AlugaMais {
             }
         }
         return ativos;
+    }
+
+    // Os contadores são static e não vão para o ficheiro, por isso acertam-se depois de o ler.
+    public void continuarNumeracao() {
+        for (Cliente cliente : clientes.values()) {
+            Cliente.continuarDepoisDe(cliente.getNumero());
+        }
+        for (Equipamento equipamento : equipamentos.values()) {
+            Equipamento.continuarDepoisDe(equipamento.getNumero());
+        }
+        for (Contrato contrato : contratos) {
+            Contrato.continuarDepoisDe(contrato.getNumero());
+        }
     }
 
     // ----- Consultas -----

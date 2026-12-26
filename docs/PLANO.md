@@ -82,7 +82,7 @@ Propostas aceites com a aprovação do plano.
 - **Restrições por subcategoria:** o enunciado anuncia-as, mas só indica a disponibilidade. Não se inventam outras. Convém perguntar ao docente.
 - **Cliente inativo:** não faz novos contratos, mas mantém o histórico e os contratos em curso. Pode ser reativado (acrescentado no fim, a pedido do aluno; o enunciado não o pede).
 - **NIF:** 9 algarismos e sem repetidos.
-- **Persistência:** não é pedida. Os dados ficam em memória e perdem-se ao fechar.
+- **Persistência:** não é pedida. Acrescentada na etapa 17, a pedido do aluno.
 - **Disponíveis:** agrupados pelas 2 categorias, com a subcategoria em cada linha.
 - **KM:** o número introduzido é o total do transporte; aceita 0.
 - **Datas:** fim anterior ao início é recusado; no mesmo dia conta 1 dia; aceitam-se datas passadas e futuras.
@@ -119,7 +119,7 @@ Menus ──> AlugaMais, Consola
 | `AlugaMais` | Guarda os dados e aplica as regras entre objetos |
 | `OperacaoInvalidaException` | Erros das regras de negócio |
 | `Validacao` | Validações de textos, números, NIF e ano usadas por várias classes (acrescentada na etapa 3) |
-| `ExportadorCsv` | Escreve os dois ficheiros |
+| `ExportadorCsv` | Escreve os ficheiros CSV |
 | `Consola` | Lê e valida o que o utilizador escreve |
 | `Formatacao` | Escreve decimais, euros, datas e sim/não sempre da mesma forma (acrescentada na etapa 7) |
 | `Seletor` | Mostra uma lista e pede um elemento pelo número; usado por vários menus (acrescentada na etapa 5) |
@@ -173,6 +173,8 @@ O enunciado não a pede, mas valoriza a facilidade de interação e a criativida
 | **13. Aspeto e atalhos** (pedida depois da etapa 12) | `InstanciaUnica`, `PaginaInicial`, `Cartao`, `Logotipo`, `Estilo`, contratos de um cliente ou equipamento |
 | **14. Botões e pesquisa** (pedida depois da etapa 13) | `Botao`, botões à direita, logotipo que volta à página inicial, pesquisa, filtro por subcategoria |
 | **15. Formulários e exportação** (pedida depois da etapa 14) | `CampoNif`, `FormularioExportar`, erros dentro do formulário, email válido, combustível numa caixa de escolha |
+| **16. Pesquisa e calendário no aluguer** (pedida depois da etapa 15) | `CampoPesquisa`, `CampoData`, `Calendario`, equipamento por subcategoria |
+| **17. Dados guardados e botões** (pedida depois da etapa 16) | `Armazenamento`, `BotaoAlternar`, exportar clientes, disponíveis na tabela, um só botão para inativar e reativar |
 
 Em cada etapa: implementar, usar `revisor` e `testador` em paralelo, corrigir,
 voltar a testar, registar em `docs/DECISOES.md`, explicar, perguntar e esperar.
@@ -198,6 +200,6 @@ e executar com `java -cp <pasta> Main`.
 ## Em falta até à entrega
 
 - Nome e número mecanográfico dos dois elementos do grupo, para a capa e para o nome do ZIP.
-- Acentos escritos à mão na consola do IntelliJ e abertura dos dois CSV no Excel.
+- Acentos escritos à mão na consola do IntelliJ e abertura dos três CSV no Excel.
 - Leitura do relatório pelo aluno, sobretudo as dificuldades e a conclusão.
 - ZIP final, com o relatório já preenchido.

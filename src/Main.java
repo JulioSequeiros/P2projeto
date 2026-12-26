@@ -4,13 +4,16 @@ import java.util.NoSuchElementException;
 public class Main {
 
     public static void main(String[] args) {
-        AlugaMais empresa = new AlugaMais();
         Consola consola = new Consola();
-        MenuPrincipal menu = new MenuPrincipal(empresa, consola);
-
+        if (!InstanciaUnica.reservar()) {
+            consola.mostrarErro("A Aluga Mais já está aberta. Feche-a primeiro, porque os dados são os mesmos.");
+            return;
+        }
         try {
-            menu.mostrar();
+            new MenuPrincipal(Armazenamento.carregar(), consola).mostrar();
             consola.mostrar("Até à próxima!");
+        } catch (OperacaoInvalidaException erro) {
+            consola.mostrarErro(erro.getMessage());
         } catch (NoSuchElementException erro) {
             // O Scanner lança este erro se a consola for fechada a meio.
             consola.mostrar("A entrada de dados foi fechada. O programa vai terminar.");

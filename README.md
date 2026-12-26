@@ -50,7 +50,7 @@ e ficar guardados trocados.
 - **Na consola:** escolhe-se uma opção pelo número. O `0` volta atrás ou sai e, ao pedir um cliente, um equipamento ou um contrato, cancela.
 - **Nas janelas:** a página inicial tem um cartão para cada separador e o botão de exportar, e volta-se a ela carregando no logotipo. Só se pode abrir a aplicação uma vez. Cada botão faz uma operação. Para editar, terminar ou consultar um elemento, escolhe-se primeiro a linha na tabela. Para pesquisar, escreve-se parte do texto e carrega-se em Enter; "Mostrar todos" volta à lista completa. Nos equipamentos, pode escolher-se só uma subcategoria. Nos clientes, "Ver contratos ativos" mostra só os contratos da pessoa escolhida. Os terminados veem-se no "Histórico" do cliente ou do equipamento.
 - As datas escrevem-se como `31/01/2027`. Os decimais aceitam vírgula ou ponto.
-- Os dados ficam só em memória: **perdem-se ao fechar o programa**. As duas versões não partilham dados.
+- Os dados são guardados depois de cada operação, no ficheiro `AlugaMais/dados.ser` da pasta do utilizador. As duas versões partilham-nos, por isso só uma pode estar aberta de cada vez.
 - Na consola, a exportação cria `equipamentos.csv` e `contratos.csv` na pasta onde o programa foi executado e substitui os anteriores. Nas janelas, escolhe-se o que exportar e onde guardar cada ficheiro.
 
 Exemplo, na consola, da simulação de uma grua a 500 €/dia, com operador, durante 100 dias e com 50 KM
@@ -93,10 +93,11 @@ Custo total: 55200,00 €
 | `MenuPrincipal`, `MenuClientes`, `MenuEquipamentos`, `MenuContratos` | Opções de cada menu |
 | `Consola` | Lê e escreve na consola |
 | `Seletor` | Mostra uma lista e pede um elemento pelo número |
-| `InstanciaUnica` | Não deixa abrir a versão com janelas duas vezes |
+| `InstanciaUnica` | Só deixa abrir a aplicação uma vez, na consola ou nas janelas |
 | `JanelaPrincipal` | Janela com a página inicial e os três separadores |
 | `PaginaInicial`, `Cartao` | Primeira página, com um cartão para cada separador e o botão de exportar |
 | `Botao` | Botão com as cores do logotipo |
+| `BotaoAlternar` | Botão que fica ligado (amarelo) ou desligado (azul) |
 | `Logotipo`, `Estilo` | Desenho do logotipo; cores e letras de todas as janelas |
 | `Painel` (abstrata) | Parte comum aos separadores: pesquisa, tabela, botões, erros e atualização |
 | `PainelClientes`, `PainelEquipamentos`, `PainelContratos` | O que faz cada botão do separador e o que mostra a tabela |
@@ -104,9 +105,12 @@ Custo total: 55200,00 €
 | `FormularioCliente`, `FormularioEquipamento`, `FormularioAluguer` | Campos de cada formulário |
 | `FormularioExportar` | Escolha do que se exporta e de onde se guarda |
 | `CampoNif` | Campo que avisa quando se escrevem letras no NIF |
+| `CampoPesquisa` | Campo que filtra uma caixa de escolha enquanto se escreve |
+| `CampoData`, `Calendario` | Data escrita ou escolhida num calendário |
 | `Tabela`, `TabelaContratos` | Tabela só de leitura; a segunda tem as colunas dos contratos |
 | `Dialogo` | Mostra mensagens, erros e perguntas nas janelas |
-| `ExportadorCsv` | Escreve os dois ficheiros CSV |
+| `ExportadorCsv` | Escreve os três ficheiros CSV |
+| `Armazenamento` | Guarda os dados num ficheiro e volta a lê-los |
 | `Validacao` | Verifica textos, números, NIF, email e ano |
 | `Conversao` | Transforma o texto escrito em números e datas |
 | `Formatacao` | Escreve decimais, euros, datas e sim/não sempre da mesma forma |

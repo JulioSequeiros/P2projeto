@@ -1,5 +1,9 @@
+import java.io.Serializable;
+
 /** Dados e comportamento comuns a todos os equipamentos da empresa. */
-public abstract class Equipamento {
+public abstract class Equipamento implements Serializable {
+
+    private static final long serialVersionUID = 1L; // versão do que se guarda no ficheiro
 
     public static final String DISPONIVEL = "Disponível";
     public static final String ALUGADO = "Alugado";
@@ -36,6 +40,13 @@ public abstract class Equipamento {
         this.estado = DISPONIVEL;
         this.numero = proximoNumero;
         proximoNumero++;
+    }
+
+    // Depois de ler os dados do ficheiro, os números novos começam a seguir aos que já existem.
+    public static void continuarDepoisDe(int numero) {
+        if (numero >= proximoNumero) {
+            proximoNumero = numero + 1;
+        }
     }
 
     public abstract String getCategoria();

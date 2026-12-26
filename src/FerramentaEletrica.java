@@ -1,6 +1,8 @@
 /** Ferramenta com potência em watts, como um berbequim ou uma rebarbadora. */
 public class FerramentaEletrica extends Ferramenta {
 
+    private static final long serialVersionUID = 1L; // versão do que se guarda no ficheiro
+
     public static final String SUBCATEGORIA = "Ferramenta elétrica";
 
     private static final int DIAS_POR_PERIODO = 30;

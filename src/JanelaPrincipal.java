@@ -136,6 +136,10 @@ public class JanelaPrincipal extends JFrame implements ActionListener {
         }
     }
 
+    public void guardarDados() throws OperacaoInvalidaException {
+        Armazenamento.guardar(empresa);
+    }
+
     // Uma operação num separador pode mudar o que os outros e a página inicial mostram.
     public void atualizar() {
         paginaInicial.atualizar();

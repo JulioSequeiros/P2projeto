@@ -1,5 +1,9 @@
+import java.io.Serializable;
+
 /** Cliente da empresa. Nunca é apagado: fica inativo, para se manter o seu histórico. */
-public class Cliente {
+public class Cliente implements Serializable {
+
+    private static final long serialVersionUID = 1L; // versão do que se guarda no ficheiro
 
     private static int proximoNumero = 1;
 
@@ -34,6 +38,13 @@ public class Cliente {
         this.telefone = telefoneValido;
         this.email = emailValido;
         this.morada = moradaValida;
+    }
+
+    // Depois de ler os dados do ficheiro, os números novos começam a seguir aos que já existem.
+    public static void continuarDepoisDe(int numero) {
+        if (numero >= proximoNumero) {
+            proximoNumero = numero + 1;
+        }
     }
 
     public void inativar() throws OperacaoInvalidaException {

@@ -1,7 +1,10 @@
+import java.io.Serializable;
 import java.time.LocalDate;
 
 /** Aluguer de um equipamento a um cliente. Os custos e a caução ficam fixos quando é criado. */
-public class Contrato {
+public class Contrato implements Serializable {
+
+    private static final long serialVersionUID = 1L; // versão do que se guarda no ficheiro
 
     private static int proximoNumero = 1;
 
@@ -36,6 +39,13 @@ public class Contrato {
         this.ativo = true;
         this.numero = proximoNumero;
         proximoNumero++;
+    }
+
+    // Depois de ler os dados do ficheiro, os números novos começam a seguir aos que já existem.
+    public static void continuarDepoisDe(int numero) {
+        if (numero >= proximoNumero) {
+            proximoNumero = numero + 1;
+        }
     }
 
     public void terminar() throws OperacaoInvalidaException {

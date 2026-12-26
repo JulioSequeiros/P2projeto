@@ -13,7 +13,7 @@ public class MenuContratos extends Menu {
     private Seletor seletor;
 
     public MenuContratos(AlugaMais empresa, Consola consola) {
-        super("Contratos", OPCOES, "Voltar", consola);
+        super("Contratos", OPCOES, "Voltar", empresa, consola);
         this.empresa = empresa;
         this.consola = consola;
         this.seletor = new Seletor(consola);

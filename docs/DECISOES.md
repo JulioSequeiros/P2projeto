@@ -545,3 +545,91 @@ Pedida pelo aluno depois da etapa 14.
 - **Etapas 9, 10 e 11:** 564, 5202 e 1853 verificações, todas passaram. A etapa 10 tem menos 124, porque já não se pode escrever um combustível errado.
 - **Consola:** as mesmas 2899 verificações, 2891 passaram. As 8 falhas são as já aceites.
 - **Erros postos de propósito numa cópia:** 3, todos detetados pelos testes.
+
+## Etapa 16 — Pesquisa e calendário no aluguer
+
+Pedida pelo aluno depois da etapa 15. Vale para criar um contrato e para simular um custo, porque o formulário é o mesmo.
+
+| Conceito | Onde | Porquê | Alternativa | Motivo para a rejeitar |
+|---|---|---|---|---|
+| Herança | `CampoPesquisa` herda de `JTextField` e redefine `processKeyEvent` | Filtra enquanto se escreve, com a mesma técnica de `CampoNif` | Carregar num botão "Pesquisar" | Mais um passo num formulário já comprido |
+| Uma classe para dois usos | `CampoPesquisa`, no cliente e no equipamento | Só conhece textos, por isso serve para os dois | Uma pesquisa para cada um | Código repetido |
+| `Map` de listas | `FormularioAluguer.equipamentosPorSubcategoria` | Pela subcategoria encontra-se logo a lista dos seus equipamentos | Percorrer todos a cada escolha | Repetia a mesma procura |
+| Herança | `Calendario` herda de `JPopupMenu` | Aparece por baixo do campo e fecha ao clicar fora | O calendário do Windows | O Java não lhe chega sem bibliotecas externas |
+| Datas | `Calendario`, com `lengthOfMonth` e `getDayOfWeek` | O Java sabe os dias de cada mês e os anos bissextos | Fazer essas contas | Mais código e mais erros |
+| Composição | `CampoData` junta um campo e um botão | O formulário trata os dois como um só | Pôr o botão em `FormularioAluguer` | Repetia-se em cada data |
+
+- **Limite de 10:** a lista mostra 10 linhas de cada vez. As outras aparecem com a barra de deslocamento, para se poder chegar a todos.
+- **Pesquisa do cliente:** pelo número, nome ou NIF. O NIF também distingue clientes com o mesmo nome.
+- **Pesquisa do equipamento:** pelo número, descrição, marca ou modelo, dentro da subcategoria escolhida.
+- **Escolha sempre à vista:** o formulário abre sem cliente nem equipamento escolhidos. Escrever na pesquisa nunca muda a escolha, para não ficar outro cliente sem se notar. Escolhe-se na lista, ou com Enter quando só resta uma opção.
+- **Subcategorias:** só aparecem as que têm equipamentos para escolher.
+- **Datas:** continuam a poder escrever-se.
+- **Esc:** com uma lista ou um calendário aberto, fecha só isso e não o formulário.
+- **Consola:** não mudou.
+
+### Limitações aceites
+
+- A pesquisa distingue os acentos, como nos separadores.
+- Os textos muito compridos aparecem cortados na caixa. A pergunta de confirmação mostra-os inteiros.
+- Voltar a escolher a mesma subcategoria limpa o equipamento, os KM e o operador.
+- As setas só percorrem a lista depois de passar para ela com Tab.
+
+### Revisão e testes
+
+- **Revisor:** nenhum problema crítico, 4 médios e 9 menores.
+- **Corrigido:**
+  - corrigir um erro de escrita na pesquisa podia deixar escolhido outro cliente ou equipamento;
+  - o primeiro cliente já vinha escolhido;
+  - "Com operador" desmarcava-se durante a pesquisa;
+  - Esc fechava o formulário com o calendário aberto;
+  - encontrado pelo testador: um texto com um só resultado trocava a escolha. Por isso, escrever deixou de escolher;
+  - encontrado pelo testador: os nomes com mais de 20 letras apareciam cortados. Agora cabem cerca de 33.
+- **Etapa 16, depois das correções:** 5651 verificações, todas passaram. Na primeira passagem e numa das quatro repetições houve falhas, em que listas abertas se fecharam sozinhas. A causa provável é outro programa ter ficado à frente durante o teste, mas não ficou provado.
+- **Etapas 11 e 13 a 15:** 1858, 4732 e 3152 verificações, adaptadas ao formulário novo, todas passaram.
+- **Etapas 9 e 10 e consola:** repetidas antes da última correção, que não mexe no que elas usam: 564, 5202 e 2899 verificações. As 8 falhas da consola são as já aceites.
+- **Erros postos de propósito numa cópia:** 3, todos detetados pelos testes.
+
+## Etapa 17 — Dados guardados e botões
+
+Pedida pelo aluno depois da etapa 16.
+
+| Conceito | Onde | Porquê | Alternativa | Motivo para a rejeitar |
+|---|---|---|---|---|
+| Guardar objetos | `Armazenamento`, com `Serializable` | Guarda a empresa inteira, com as ligações entre os objetos | Ficheiros de texto | Era preciso converter cada linha e voltar a ligar os contratos |
+| Guardar numa classe abstrata | `Painel.actionPerformed` e `Menu.mostrar` | Todas as operações passam por ali, por isso nenhuma fica por guardar | Guardar em cada operação | Código repetido e fácil de esquecer |
+| Método `static` | `continuarDepoisDe`, em `Cliente`, `Equipamento` e `Contrato` | O contador é da classe e não vai para o ficheiro | Deixar o contador em 1 | Os números repetiam-se |
+| Herança | `BotaoAlternar` herda de `Botao` | Só junta o estar ligado ou desligado; o desenho já existia | `JToggleButton` | Obrigava a repetir o desenho |
+| Arrays com a mesma ordem | `FormularioExportar` | Os três botões tratam-se num ciclo | Três atributos | O mesmo código três vezes |
+
+- **Escrever num ficheiro novo:** só depois de estar completo é que o antigo é apagado. Se o computador se desligar a meio, um dos dois está inteiro.
+- **Ficheiro estragado:** a aplicação avisa e não abre. Se começasse vazia, a primeira operação apagava os dados antigos.
+- **Mesmo ficheiro para as duas versões:** só uma pode estar aberta, senão a última a guardar apagava o que a outra fez. O ficheiro reservado passou para a pasta dos dados.
+- **Segunda abertura:** nas janelas termina sem aviso, como o aluno pediu. Na consola aparece uma linha, porque não há outra forma de perceber porque não abriu.
+- **Combustível escrito na consola:** se não estiver na caixa das janelas, é juntado ao editar, para não ser trocado por outro.
+- **Custos dos contratos:** vão para o ficheiro já calculados, por isso continuam fixos.
+- **Disponíveis por categoria:** o botão filtra a própria tabela, com os da mesma categoria juntos. Por isso há uma coluna "Categoria".
+- **Inativar / Reativar:** pergunta antes de inativar; reativar não precisa.
+- **Exportar clientes:** o enunciado só pede equipamentos e contratos.
+
+### Limitações aceites
+
+- O ficheiro de dados não se lê num editor de texto.
+- Ao mudar o nome de um atributo, é preciso mudar também o `serialVersionUID`. Senão, os ficheiros antigos leem-se com esse atributo vazio, sem aviso.
+- Um valor alterado por fora no ficheiro de dados pode ser lido sem erro. Só são detetados os estragos que impedem a leitura.
+
+### Revisão e testes
+
+- **Revisor:** 1 problema crítico, 5 médios e 7 menores.
+- **Corrigido:**
+  - duas falhas seguidas ao guardar podiam apagar a única cópia dos dados;
+  - editar um equipamento na consola só guardava ao voltar;
+  - editar nas janelas trocava um combustível escrito na consola;
+  - um contrato terminado só era guardado depois de fechar a mensagem;
+  - encontrado pelo testador: na janela de exportar, Enter desligava "Clientes" em vez de fazer OK;
+  - encontrado pelo testador: um tipo raro de ficheiro estragado não mostrava a mensagem de erro.
+- **Etapa 17:** 1668 verificações, 1667 passaram. A que falha é a do valor alterado por fora.
+- **Etapas 9 a 16:** 21 026 verificações nas janelas, adaptadas aos botões novos, todas passaram. Os testes das listas de pesquisa falham se houver várias janelas de teste ao mesmo tempo, também na etapa 16. Por isso contaram-se um de cada vez.
+- **Consola:** as mesmas 2899 verificações, 2891 passaram. As 8 falhas são as já aceites.
+- **Depois das duas últimas correções:** repetiram-se só as verificações da exportação, dos botões, do teclado, de guardar e de abrir duas vezes.
+- **Erros postos de propósito numa cópia:** 4, todos detetados pelos testes.

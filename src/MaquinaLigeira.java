@@ -1,6 +1,8 @@
 /** Máquina de construção ligeira, como uma betoneira ou um compactador. */
 public class MaquinaLigeira extends MaquinaConstrucao {
 
+    private static final long serialVersionUID = 1L; // versão do que se guarda no ficheiro
+
     public static final String SUBCATEGORIA = "Máquina ligeira";
 
     private static final int DIAS_POR_PERIODO = 60;

@@ -1,6 +1,8 @@
 /** Máquina de construção pesada, como uma grua ou uma retroescavadora. */
 public class MaquinaPesada extends MaquinaConstrucao {
 
+    private static final long serialVersionUID = 1L; // versão do que se guarda no ficheiro
+
     public static final String SUBCATEGORIA = "Máquina pesada";
 
     private static final int MAXIMO_DIAS_SEM_DESCONTO = 90;

@@ -6,12 +6,11 @@ public class PainelClientes extends Painel {
 
     private static final String REGISTAR = "Registar";
     private static final String EDITAR = "Editar";
-    private static final String INATIVAR = "Inativar";
-    private static final String REATIVAR = "Reativar";
+    private static final String MUDAR_SITUACAO = "Inativar / Reativar";
     private static final String HISTORICO = "Histórico";
     private static final String CONTRATOS = "Ver contratos ativos";
 
-    private static final String[] COMANDOS = {REGISTAR, EDITAR, INATIVAR, REATIVAR, HISTORICO, CONTRATOS};
+    private static final String[] COMANDOS = {REGISTAR, EDITAR, MUDAR_SITUACAO, HISTORICO, CONTRATOS};
     private static final String[] COLUNAS = {"Número", "Nome", "NIF", "Telefone", "Email", "Morada", "Situação"};
 
     private AlugaMais empresa;
@@ -32,11 +31,8 @@ public class PainelClientes extends Painel {
             case EDITAR:
                 new FormularioCliente(empresa, obterClienteEscolhido()).mostrar(this);
                 break;
-            case INATIVAR:
-                inativar();
-                break;
-            case REATIVAR:
-                empresa.reativarCliente(obterNumeroEscolhido());
+            case MUDAR_SITUACAO:
+                mudarSituacao();
                 break;
             case HISTORICO:
                 Cliente cliente = obterClienteEscolhido();
@@ -49,12 +45,14 @@ public class PainelClientes extends Painel {
         }
     }
 
-    private void inativar() throws OperacaoInvalidaException {
+    // O mesmo botão inativa um cliente ativo e reativa um inativo.
+    private void mudarSituacao() throws OperacaoInvalidaException {
         Cliente cliente = obterClienteEscolhido();
-        if (cliente.estaAtivo() && !Dialogo.confirmar(this, "Inativar " + cliente.getNome() + "?")) {
-            return;
+        if (!cliente.estaAtivo()) {
+            empresa.reativarCliente(cliente.getNumero());
+        } else if (Dialogo.confirmar(this, "Inativar " + cliente.getNome() + "?")) {
+            empresa.inativarCliente(cliente.getNumero());
         }
-        empresa.inativarCliente(cliente.getNumero()); // dá erro se já estiver inativo
     }
 
     private Cliente obterClienteEscolhido() throws OperacaoInvalidaException {

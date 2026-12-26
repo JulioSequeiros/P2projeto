@@ -86,6 +86,7 @@ public class PainelContratos extends Painel {
         Contrato contrato = obterContratoEscolhido();
         if (Dialogo.confirmar(this, contrato + "\n\nTerminar este contrato?")) {
             empresa.terminarContrato(contrato.getNumero());
+            getJanela().guardarDados(); // antes da mensagem, que fica à espera do OK
             Dialogo.mostrar(this, TERMINAR, "Contrato terminado. O equipamento voltou a ficar disponível."
                     + "\nO contrato continua nos históricos.");
         }
@@ -100,7 +101,7 @@ public class PainelContratos extends Painel {
         }
         FormularioAluguer formulario = new FormularioAluguer(equipamentos);
         if (formulario.mostrar(this)) {
-            Equipamento equipamento = formulario.obterEquipamento();
+            Equipamento equipamento = formulario.getEquipamento();
             Dialogo.mostrar(this, SIMULAR, "Equipamento n.º " + equipamento.obterIdentificacao()
                     + "\n\n" + formulario.getCusto());
         }

@@ -1,6 +1,8 @@
 /** Categoria "Máquinas de construção": todas têm combustível e custo de transporte. */
 public abstract class MaquinaConstrucao extends Equipamento {
 
+    private static final long serialVersionUID = 1L; // versão do que se guarda no ficheiro
+
     // Opções para escolher nas janelas.
     public static final String[] COMBUSTIVEIS = {"Gasóleo", "Gasolina", "GPL", "Eletricidade"};
 

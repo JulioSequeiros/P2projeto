@@ -1,6 +1,8 @@
 /** Ferramenta sem motor, como um martelo ou um kit de ferramentas. */
 public class FerramentaManual extends Ferramenta {
 
+    private static final long serialVersionUID = 1L; // versão do que se guarda no ficheiro
+
     public static final String SUBCATEGORIA = "Ferramenta manual";
 
     private static final int DIAS_POR_PERIODO = 30;

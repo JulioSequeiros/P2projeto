@@ -10,11 +10,14 @@ public class MainGrafico {
     public static void main(String[] args) {
         prepararAspeto();
         if (!InstanciaUnica.reservar()) {
-            Dialogo.mostrar(null, "Aluga Mais", "A Aluga Mais já está aberta.");
-            return;
+            return; // já está aberta
         }
-        JanelaPrincipal janela = new JanelaPrincipal(new AlugaMais());
-        janela.setVisible(true);
+        try {
+            JanelaPrincipal janela = new JanelaPrincipal(Armazenamento.carregar());
+            janela.setVisible(true);
+        } catch (OperacaoInvalidaException erro) {
+            Dialogo.mostrarErro(null, erro.getMessage());
+        }
     }
 
     private static void prepararAspeto() {

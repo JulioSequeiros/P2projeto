@@ -92,7 +92,7 @@ public abstract class Painel extends JPanel implements ActionListener {
         return janela;
     }
 
-    // O Java chama este método sempre que se clica num botão. O comando é o texto do botão.
+    // O Java chama este método sempre que se clica num botão. O comando é o texto do botão, se não se escolher outro.
     @Override
     public void actionPerformed(ActionEvent evento) {
         String comando = evento.getActionCommand();
@@ -103,6 +103,7 @@ public abstract class Painel extends JPanel implements ActionListener {
                 pesquisado = campoPesquisa.getText().trim().toLowerCase();
             } else {
                 executar(comando);
+                janela.guardarDados(); // guarda logo, sem ser preciso pedir
             }
         } catch (OperacaoInvalidaException erro) {
             Dialogo.mostrarErro(this, erro.getMessage());
@@ -156,7 +157,7 @@ public abstract class Painel extends JPanel implements ActionListener {
     }
 
     // Põe uma tabela numa caixa com barras de deslocamento, para mostrar numa janela à parte.
-    protected JScrollPane criarCaixa(Tabela tabelaExtra) {
+    private JScrollPane criarCaixa(Tabela tabelaExtra) {
         JScrollPane caixa = new JScrollPane(tabelaExtra);
         caixa.setPreferredSize(TAMANHO_CAIXA);
         return caixa;

@@ -20,7 +20,7 @@ public class MenuEquipamentos extends Menu {
     private Seletor seletor;
 
     public MenuEquipamentos(AlugaMais empresa, Consola consola) {
-        super("Equipamentos", OPCOES, "Voltar", consola);
+        super("Equipamentos", OPCOES, "Voltar", empresa, consola);
         this.empresa = empresa;
         this.consola = consola;
         this.seletor = new Seletor(consola);
@@ -101,6 +101,7 @@ public class MenuEquipamentos extends Menu {
             consola.mostrar("Dados atuais: " + equipamento);
             campo = consola.escolherOpcao("Campo a editar", CAMPOS_COMUNS, "Voltar");
             editarCampo(equipamento, campo);
+            Armazenamento.guardar(empresa); // aqui cada campo é uma operação
         } while (campo != 0);
     }
 
