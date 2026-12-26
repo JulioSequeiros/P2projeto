@@ -25,6 +25,7 @@ Tudo o que não estiver nesta lista só pode ser usado depois de o aluno o aprov
 - Bloquear um ficheiro (`RandomAccessFile`, `tryLock`): a aplicação só abre uma vez, na consola ou nas janelas, porque os dados são os mesmos.
 - Desenho em Java (`paintComponent`, `Graphics2D`): logotipo, cartões da página inicial e botões.
 - Reagir a cada tecla (`processKeyEvent`): aviso de letras no NIF e pesquisa no aluguer enquanto se escreve.
+- Reagir ao rato num campo (`processMouseEvent`): abrir o calendário ou a lista ao carregar no campo.
 - Guardar objetos num ficheiro (`Serializable`, `ObjectOutputStream`, `ObjectInputStream`): os dados mantêm-se depois de fechar.
 - Janela do Windows para guardar (`FileDialog`): escolher onde fica o ficheiro exportado.
 

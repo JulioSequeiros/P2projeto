@@ -48,10 +48,13 @@ public class PainelClientes extends Painel {
     // O mesmo botão inativa um cliente ativo e reativa um inativo.
     private void mudarSituacao() throws OperacaoInvalidaException {
         Cliente cliente = obterClienteEscolhido();
-        if (!cliente.estaAtivo()) {
+        String nome = "\"" + cliente.getNome() + "\"";
+        if (cliente.estaAtivo()) {
+            if (Dialogo.confirmar(this, "Inativar cliente " + nome + "?")) {
+                empresa.inativarCliente(cliente.getNumero());
+            }
+        } else if (Dialogo.confirmar(this, "Reativar cliente " + nome + "?")) {
             empresa.reativarCliente(cliente.getNumero());
-        } else if (Dialogo.confirmar(this, "Inativar " + cliente.getNome() + "?")) {
-            empresa.inativarCliente(cliente.getNumero());
         }
     }
 

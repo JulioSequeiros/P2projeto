@@ -175,6 +175,7 @@ O enunciado não a pede, mas valoriza a facilidade de interação e a criativida
 | **15. Formulários e exportação** (pedida depois da etapa 14) | `CampoNif`, `FormularioExportar`, erros dentro do formulário, email válido, combustível numa caixa de escolha |
 | **16. Pesquisa e calendário no aluguer** (pedida depois da etapa 15) | `CampoPesquisa`, `CampoData`, `Calendario`, equipamento por subcategoria |
 | **17. Dados guardados e botões** (pedida depois da etapa 16) | `Armazenamento`, `BotaoAlternar`, exportar clientes, disponíveis na tabela, um só botão para inativar e reativar |
+| **18. Pesquisa na caixa e perguntas** (pedida depois da etapa 17) | `CaixaPesquisa`, `EditorPesquisa`, calendário ao carregar no campo, confirmar reativar e manutenção, sem "Mostrar todos" |
 
 Em cada etapa: implementar, usar `revisor` e `testador` em paralelo, corrigir,
 voltar a testar, registar em `docs/DECISOES.md`, explicar, perguntar e esperar.

@@ -30,6 +30,7 @@ public class Calendario extends JPopupMenu implements ActionListener {
 
     public Calendario(JTextField campo) {
         this.campo = campo;
+        setFocusable(false); // para se poder escrever no campo com o calendário aberto
         titulo.setFont(Estilo.criarNegrito(14));
         titulo.setForeground(Estilo.AZUL);
         dias.setOpaque(false);
@@ -50,6 +51,7 @@ public class Calendario extends JPopupMenu implements ActionListener {
 
     private Botao criarBotaoMes(String comando) {
         Botao botao = new Botao(comando);
+        botao.setFocusable(false); // o cursor fica no campo
         botao.addActionListener(this);
         return botao;
     }
@@ -112,6 +114,7 @@ public class Calendario extends JPopupMenu implements ActionListener {
     // O dia escolhido fica a amarelo e o dia de hoje fica com um contorno.
     private JButton criarBotaoDia(LocalDate dia) {
         JButton botao = new JButton(String.valueOf(dia.getDayOfMonth()));
+        botao.setFocusable(false);
         botao.setContentAreaFilled(false); // para se ver a cor de fundo
         botao.setOpaque(true);
         botao.setBackground(Color.WHITE);

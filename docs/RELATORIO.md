@@ -15,7 +15,7 @@ A "Aluga Mais" é uma empresa que aluga equipamentos para construção. Este tra
 
 O ponto principal do problema é que cada tipo de equipamento tem regras próprias de desconto, transporte e operador. A solução usa herança e polimorfismo para que cada classe trate só das suas regras.
 
-A aplicação tem 50 classes e cumpre todas as funcionalidades pedidas. Este relatório explica como o enunciado foi analisado, como as classes foram organizadas, que decisões foram tomadas e como o programa foi testado.
+A aplicação tem 52 classes e cumpre todas as funcionalidades pedidas. Este relatório explica como o enunciado foi analisado, como as classes foram organizadas, que decisões foram tomadas e como o programa foi testado.
 
 ## 2. Análise do enunciado e requisitos
 
@@ -96,9 +96,9 @@ A aplicação abre numa página inicial (Figura 4), com um cartão para cada sep
 
 A organização, na Figura 3, é parecida com a dos menus. `JanelaPrincipal` tem a página inicial e três separadores, e todos os separadores herdam de `Painel`, que cria os botões, faz a pesquisa, trata os erros e atualiza a tabela. Cada separador só diz o que faz cada botão e o que mostra a tabela. Nos clientes, o botão "Ver contratos ativos" abre o separador dos contratos só com os da pessoa escolhida (Figura 5). Nos equipamentos, uma caixa de escolha mostra só uma subcategoria.
 
-Os formulários herdam de `Formulario`. Se houver um erro, o formulário fica aberto, com a mensagem a vermelho e o que já estava escrito. A Figura 6 mostra o formulário de um contrato. `CampoNif` avisa logo que se escreve uma letra no NIF. Num aluguer, `CampoPesquisa` filtra os clientes e os equipamentos da subcategoria escolhida, e `CampoData` abre um `Calendario` para escolher as datas. `FormularioExportar` deixa escolher o que se exporta e onde se guarda. `Tabela` mostra as listas e `Dialogo` mostra as mensagens e as perguntas. `BotaoAlternar` é um botão que fica ligado ou desligado. `Logotipo`, `Cartao`, `Botao` e `Estilo` tratam do aspeto.
+Os formulários herdam de `Formulario`. Se houver um erro, o formulário fica aberto, com a mensagem a vermelho e o que já estava escrito. A Figura 6 mostra o formulário de um contrato. `CampoNif` avisa logo que se escreve uma letra no NIF. Num aluguer, escreve-se dentro de uma `CaixaPesquisa` para filtrar os clientes e os equipamentos da subcategoria escolhida, e carregar num `CampoData` abre um `Calendario`. `FormularioExportar` deixa escolher o que se exporta e onde se guarda. `Tabela` mostra as listas e `Dialogo` mostra as mensagens e as perguntas. `BotaoAlternar` é um botão que fica ligado ou desligado. `Logotipo`, `Cartao`, `Botao` e `Estilo` tratam do aspeto.
 
-Estas classes herdam de classes do Swing, que já sabem desenhar-se no ecrã: `JanelaPrincipal` de `JFrame`, `Painel`, `PaginaInicial`, `Formulario` e `CampoData` de `JPanel`, `Tabela` de `JTable`, `CampoNif` e `CampoPesquisa` de `JTextField`, `Calendario` de `JPopupMenu`, `Cartao` e `Botao` de `JButton` e `Logotipo` de `JComponent`.
+Estas classes herdam de classes do Swing, que já sabem desenhar-se no ecrã: `JanelaPrincipal` de `JFrame`, `Painel`, `PaginaInicial` e `Formulario` de `JPanel`, `Tabela` de `JTable`, `CampoNif`, `CampoData` e `CampoPesquisa` de `JTextField`, `CaixaPesquisa` de `JComboBox`, `Calendario` de `JPopupMenu`, `Cartao` e `Botao` de `JButton` e `Logotipo` de `JComponent`.
 
 ![Figura 3 — Classes das janelas. Só estão os atributos, os métodos e as ligações principais.](diagrama-janelas.png)
 
@@ -164,7 +164,7 @@ Cada subclasse responde com a sua percentagem. Para 100 dias, uma ferramenta man
 - **Reativar um cliente.** O enunciado só pede para o inativar. A opção foi acrescentada porque um cliente inativado por engano, ou que voltasse mais tarde, nunca mais podia fazer contratos. Também não podia ser registado de novo, porque o NIF já existia.
 - **Versão com janelas.** O enunciado não a pede, mas valoriza a facilidade de interação. A da consola manteve-se. As duas partilham os mesmos dados guardados.
 - **Guardar os dados.** O enunciado não o pede. A empresa é guardada inteira num ficheiro depois de cada operação. Escreve-se primeiro num ficheiro novo e só depois se apaga o antigo, para uma falha a meio não estragar os dados. Se o ficheiro estiver estragado, a aplicação avisa e não abre, para não o substituir.
-- **Contratos de um cliente.** Dos clientes passa-se logo para os contratos ativos da pessoa escolhida. O título diz de quem são, e "Mostrar todos" volta à lista completa.
+- **Contratos de um cliente.** Dos clientes passa-se logo para os contratos ativos da pessoa escolhida. O título diz de quem são, e pesquisar com o campo vazio volta à lista completa.
 - **Exportar.** O enunciado pede os equipamentos e os contratos; juntaram-se os clientes. Na consola, os três ficheiros ficam na pasta do programa. Nas janelas, escolhe-se o que exportar e onde guardar, na janela do próprio Windows.
 - **Pesquisa.** Está em `Painel`, por isso serve para os clientes, os equipamentos e os contratos. Procura o texto em todas as colunas da tabela.
 - **Logotipo.** É a cabeça de um parafuso com a ranhura em "+", para juntar a construção e o "Mais" do nome.
@@ -205,14 +205,14 @@ Os testes foram feitos com programas de teste, que comparam os resultados com os
 | Janelas: contratos, consultas e exportação | 1858 | 1858 |
 | Janelas: página inicial, contratos de um cliente e pesquisa | 4662 | 4662 |
 | Janelas: erros nos formulários, email e escolha do que exportar | 3152 | 3152 |
-| Janelas: pesquisa, subcategoria e calendário no aluguer | 5651 | 5651 |
-| Janelas: guardar cada operação, botões que ligam e desligam e exportar clientes | 765 | 765 |
+| Janelas: pesquisa, subcategoria e calendário no aluguer, e perguntas de confirmação | 5006 | 5006 |
+| Janelas: guardar cada operação, botões que ligam e desligam e exportar clientes | 767 | 767 |
 | Dados partilhados entre a consola e as janelas | 657 | 657 |
 | Falhas ao guardar e ao ler | 123 | 122 |
 | Abrir a aplicação duas vezes | 123 | 123 |
-| **Total** | **25 593** | **25 584** |
+| **Total** | **24 950** | **24 941** |
 
-As verificações da consola foram repetidas depois de guardar os dados em ficheiro, com os mesmos resultados. No fim, corrigiram-se o Enter na janela de exportar e um erro ao ler ficheiros estragados. Repetiram-se então as verificações ligadas a essas partes, e não todas.
+As verificações da consola foram repetidas depois de guardar os dados em ficheiro, com os mesmos resultados. As últimas correções foram só nos formulários das janelas: a largura da caixa de pesquisa, o Enter e o fecho do calendário. Depois delas repetiram-se as verificações das janelas, dos dados partilhados e das duas aberturas, mas não as da consola nem as das falhas ao guardar.
 
 Alguns dos casos testados:
 
@@ -231,6 +231,7 @@ Alguns dos casos testados:
 | Email "rui@x" ou NIF com letras | Recusado, com a razão |
 | Exportar com o ficheiro bloqueado por outro programa | Mensagem de erro; o programa continua |
 | Carregar em Cancelar, em Não ou no X de um formulário ou de uma pergunta | Nada muda |
+| Criar contratos com escolhas ao acaso, 382 vezes | Os 66 contratos criados tinham o cliente e o equipamento que estavam à vista |
 | Pesquisar "MARTINS" e "martins" | Encontra a mesma cliente |
 | Abrir a aplicação duas vezes | A segunda termina sem mexer nos dados |
 | Fechar e voltar a abrir | Os clientes, equipamentos e contratos continuam lá |
@@ -256,7 +257,7 @@ As 9 verificações que não passaram foram analisadas e aceites, porque não af
 - Nas janelas, os textos compridos aparecem cortados nas tabelas e nas caixas de escolha.
 - A pesquisa distingue os acentos: "joao" não encontra "João". Procurar "ativo" também encontra "Inativo".
 - Nas janelas, responder "Não" à confirmação de um contrato perde os dados do formulário.
-- Ao criar um contrato nas janelas, escolher outra vez o equipamento desmarca o operador, quando ele é facultativo.
+- Ao passar da data de início para a de fim com a tecla Tab, o calendário fica aberto até se escrever, carregar noutro sítio ou fazer OK.
 
 ## 7. Dificuldades
 

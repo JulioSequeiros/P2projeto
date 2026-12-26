@@ -633,3 +633,41 @@ Pedida pelo aluno depois da etapa 16.
 - **Consola:** as mesmas 2899 verificações, 2891 passaram. As 8 falhas são as já aceites.
 - **Depois das duas últimas correções:** repetiram-se só as verificações da exportação, dos botões, do teclado, de guardar e de abrir duas vezes.
 - **Erros postos de propósito numa cópia:** 4, todos detetados pelos testes.
+
+## Etapa 18 — Pesquisa na caixa e perguntas
+
+Pedida pelo aluno depois da etapa 17.
+
+| Conceito | Onde | Porquê | Alternativa | Motivo para a rejeitar |
+|---|---|---|---|---|
+| Herança | `CaixaPesquisa` herda de `JComboBox` | A lista, a seta e o teclado já vêm feitos; só se junta a filtragem | Um campo e uma caixa separados, como na etapa 16 | O aluno quis escrever na própria caixa |
+| Interação entre objetos | `CampoPesquisa` avisa a `CaixaPesquisa` | O campo sabe quando se escreve; a caixa sabe que opções mostrar | Tudo numa classe | O Java usa dois componentes: a caixa e o campo lá dentro |
+| Reagir ao rato (`processMouseEvent`) | `CampoData` e `CampoPesquisa` | Carregar no campo abre o calendário ou a lista | Um botão com aspeto de campo | Deixava de se poder escrever a data |
+| Redefinir um método | `pesquisar`, em `PainelContratos` | Só os contratos têm um filtro de cliente para tirar | Um `if` em `Painel` | `Painel` não sabe o que é um cliente |
+
+- **Escrever nunca escolhe:** ao escrever, a caixa fica sem escolha até se carregar numa opção, usar as setas ou carregar em Enter com uma só opção. Assim, não se cria um contrato para a pessoa errada.
+- **Sem "Mostrar todos":** pesquisar com o campo vazio mostra tudo. Nos contratos, também deixa de mostrar só os de um cliente.
+- **Perguntas:** reativar um cliente e enviar para manutenção passaram a pedir confirmação. Se o equipamento não estiver disponível, aparece logo o erro, sem perguntar.
+- **Ano de fabrico:** continua a escrever-se, por decisão do aluno. O enunciado pede só o ano, e não uma data.
+
+### Limitações aceites
+
+- Ao passar da data de início para a de fim com Tab, o calendário fica aberto até se escrever, carregar noutro sítio ou fazer OK. Um dia escolhido nele vai para a data de início.
+- Se a pesquisa não encontrar nada, carregar no campo abre uma lista vazia.
+- Um nome com mais de cerca de 33 letras não cabe inteiro na caixa. Vê-se o início, onde está o número.
+
+### Revisão e testes
+
+- **Revisor:** nenhum problema crítico, 2 médios e 7 menores.
+- **Corrigido:**
+  - o calendário da data de início ficava aberto ao escrever na outra data;
+  - carregar nos botões do calendário tirava o cursor do campo;
+  - encontrado pelo testador: um nome comprido alargava o formulário, que podia sair do ecrã;
+  - encontrado pelo testador: com um só resultado e a lista fechada, Enter fazia OK antes de escolher e mostrava um erro. Agora só escolhe;
+  - encontrado pelo testador: o calendário ficava aberto depois de um OK com erro.
+- **Etapa 18:** 3695 verificações, todas passaram. Incluem 382 pedidos de OK ao acaso, que criaram 66 contratos, todos com o cliente e o equipamento que estavam à vista.
+- **Etapas 9 a 17, nas janelas:** 17 453 verificações, todas passaram. Os testes da pesquisa antiga foram substituídos pelos novos.
+- **Falhas por acaso:** quando outro programa ficou à frente a meio de um teste, o Windows fechou a lista ou o calendário. Esses testes foram repetidos sozinhos e passaram; na versão anterior acontecia o mesmo.
+- **Dados partilhados e duas aberturas:** 657 e 123 verificações, todas passaram.
+- **Antes das três correções do testador:** consola, 2891 de 2899, e falhas ao guardar, 122 de 123. As falhas são as já aceites e o código dessas partes não mudou.
+- **Erros postos de propósito numa cópia:** 3, todos detetados pelos testes.

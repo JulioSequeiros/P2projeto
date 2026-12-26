@@ -32,6 +32,15 @@ public class PainelContratos extends Painel {
         clienteFiltro = null;
     }
 
+    // Pesquisar com o campo vazio também deixa de mostrar só os contratos de um cliente.
+    @Override
+    protected void pesquisar() {
+        super.pesquisar();
+        if (pesquisaVazia()) {
+            clienteFiltro = null;
+        }
+    }
+
     @Override
     protected void executar(String comando) throws OperacaoInvalidaException {
         switch (comando) {
@@ -58,7 +67,7 @@ public class PainelContratos extends Painel {
     private void criar() throws OperacaoInvalidaException {
         if (clienteFiltro != null && !clienteFiltro.estaAtivo()) {
             throw new OperacaoInvalidaException("O cliente n.º " + clienteFiltro.obterIdentificacao()
-                    + " está inativo.\nCarregue em \"" + MOSTRAR_TODOS + "\" para escolher outro cliente.");
+                    + " está inativo.\nCarregue no separador \"" + JanelaPrincipal.CONTRATOS + "\" para escolher outro cliente.");
         }
         List<Cliente> clientes = empresa.obterClientesAtivos();
         List<Equipamento> equipamentos = empresa.obterEquipamentosPorEstado(Equipamento.DISPONIVEL);

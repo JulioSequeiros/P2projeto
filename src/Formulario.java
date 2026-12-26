@@ -88,6 +88,7 @@ public abstract class Formulario extends JPanel implements ActionListener {
             cancelar();
             return;
         }
+        MenuSelectionManager.defaultManager().clearSelectedPath(); // fecha um calendário que tenha ficado aberto
         try {
             guardar();
             guardado = true;
@@ -173,16 +174,16 @@ public abstract class Formulario extends JPanel implements ActionListener {
         return Validacao.validarNaoNegativo(lerDecimal(campo), campo.getName());
     }
 
-    protected LocalDate lerData(CampoData campo) throws OperacaoInvalidaException {
+    protected LocalDate lerData(JTextField campo) throws OperacaoInvalidaException {
         try {
-            return Conversao.converterData(campo.getTexto());
+            return Conversao.converterData(campo.getText());
         } catch (OperacaoInvalidaException erro) {
             throw criarErro(campo, erro);
         }
     }
 
     // Junta o nome do campo à mensagem, para se saber qual está errado.
-    private OperacaoInvalidaException criarErro(JComponent campo, OperacaoInvalidaException erro) {
+    private OperacaoInvalidaException criarErro(JTextField campo, OperacaoInvalidaException erro) {
         return new OperacaoInvalidaException(campo.getName() + ": " + erro.getMessage());
     }
 

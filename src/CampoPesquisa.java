@@ -1,94 +1,54 @@
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
 import java.awt.event.KeyEvent;
-import java.util.List;
-import javax.swing.DefaultComboBoxModel;
-import javax.swing.JComboBox;
+import java.awt.event.MouseEvent;
+import javax.swing.BorderFactory;
 import javax.swing.JTextField;
 
-/** Campo que filtra uma caixa de escolha enquanto se escreve. */
-public class CampoPesquisa extends JTextField implements ActionListener {
+/** Campo dentro de uma CaixaPesquisa. Avisa-a sempre que se escreve ou se carrega nele. */
+public class CampoPesquisa extends JTextField {
 
-    private static final int LINHAS_VISIVEIS = 10; // as outras aparecem com a barra de deslocamento
-    private static final String TEXTO_DE_EXEMPLO = "123 - Maria do Rosário Silva Conceição (NIF 123456789)";
+    private static final int LARGURA = 20; // fixa, para um nome comprido não alargar a janela
 
-    private JComboBox<String> caixa;
-    private List<String> opcoes; // todas, mesmo as que a pesquisa esconde
-    private Object escolhida; // a última escolha, para não se perder se a pesquisa a esconder
-    private String pesquisado = "";
+    private CaixaPesquisa caixa;
 
-    public CampoPesquisa(JComboBox<String> caixa, List<String> opcoes) {
+    public CampoPesquisa(CaixaPesquisa caixa) {
+        super(LARGURA);
         this.caixa = caixa;
-        caixa.setMaximumRowCount(LINHAS_VISIVEIS);
-        caixa.setPrototypeDisplayValue(TEXTO_DE_EXEMPLO); // a largura não muda com os textos
-        addActionListener(this);
-        mudarOpcoes(opcoes);
+        setBorder(BorderFactory.createEmptyBorder(1, 4, 1, 4)); // a caixa já tem contorno
     }
 
-    public void mudarOpcoes(List<String> opcoes) {
-        this.opcoes = opcoes;
-        escolhida = null;
-        caixa.setSelectedItem(null);
-        setText("");
-        filtrar();
-        escolherUnica();
-    }
-
-    // Posição na lista de todas as opções, ou -1 se não houver nenhuma escolhida.
-    public int obterPosicao() {
-        return opcoes.indexOf(caixa.getSelectedItem());
+    // O Java chama este método ao escolher uma opção. Se o texto não couber, fica à vista o início.
+    @Override
+    public void setText(String texto) {
+        super.setText(texto);
+        setCaretPosition(0);
     }
 
     // O Java chama este método sempre que se carrega numa tecla neste campo.
     @Override
     protected void processKeyEvent(KeyEvent evento) {
+        boolean escolhida = caixa.obterPosicao() >= 0;
+        if (evento.getID() == KeyEvent.KEY_PRESSED && evento.getKeyCode() == KeyEvent.VK_ENTER
+                && !escolhida && caixa.getItemCount() == 1) {
+            caixa.escolherUnica();
+            caixa.hidePopup();
+            return; // este Enter só escolhe; não chega ao botão OK
+        }
+        if (evento.getID() == KeyEvent.KEY_TYPED && escolhida) {
+            selectAll(); // escrever por cima de uma escolha começa uma pesquisa nova
+        }
+        String antes = getText();
         super.processKeyEvent(evento); // primeiro escreve a tecla, para depois se ver como ficou o texto
-        if (!obterTexto().equals(pesquisado)) {
-            filtrar();
-            abrirLista();
+        // As setas também mudam o texto, mas para a opção escolhida. Isso não é uma pesquisa.
+        if (!getText().equals(antes) && !getText().equals(caixa.getSelectedItem())) {
+            caixa.pesquisar();
         }
     }
 
-    // Carregar em Enter escolhe a opção que sobrou, se for só uma, e fecha a lista.
+    // O Java chama este método sempre que se usa o rato neste campo.
     @Override
-    public void actionPerformed(ActionEvent evento) {
-        escolherUnica();
-        caixa.hidePopup();
-    }
-
-    private void escolherUnica() {
-        if (caixa.getItemCount() == 1) {
-            caixa.setSelectedIndex(0);
-        }
-    }
-
-    private String obterTexto() {
-        return getText().trim().toLowerCase();
-    }
-
-    // Escrever nunca muda a escolha: se a pesquisa a esconder, a caixa fica vazia até ela voltar a aparecer.
-    private void filtrar() {
-        pesquisado = obterTexto();
-        if (caixa.getSelectedItem() != null) {
-            escolhida = caixa.getSelectedItem();
-        }
-        DefaultComboBoxModel<String> encontradas = new DefaultComboBoxModel<>();
-        for (String opcao : opcoes) {
-            if (opcao.toLowerCase().contains(pesquisado)) {
-                encontradas.addElement(opcao);
-            }
-        }
-        encontradas.setSelectedItem(null); // o Java escolhe sempre a primeira
-        if (encontradas.getIndexOf(escolhida) >= 0) {
-            encontradas.setSelectedItem(escolhida);
-        }
-        caixa.setModel(encontradas);
-    }
-
-    // Fecha e volta a abrir, para a lista ficar com a altura certa.
-    private void abrirLista() {
-        caixa.hidePopup();
-        if (caixa.getItemCount() > 0) {
+    protected void processMouseEvent(MouseEvent evento) {
+        super.processMouseEvent(evento);
+        if (evento.getID() == MouseEvent.MOUSE_RELEASED) {
             caixa.showPopup();
         }
     }

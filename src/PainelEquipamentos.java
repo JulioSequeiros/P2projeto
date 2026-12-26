@@ -53,7 +53,7 @@ public class PainelEquipamentos extends Painel {
                 mostrarDetalhes();
                 break;
             case ENVIAR:
-                obterEquipamentoEscolhido().enviarParaManutencao();
+                enviarParaManutencao();
                 break;
             case RECEBER:
                 obterEquipamentoEscolhido().receberDeManutencao();
@@ -72,6 +72,16 @@ public class PainelEquipamentos extends Painel {
         if (subcategoria != null && new FormularioEquipamento(empresa, subcategoria).mostrar(this)) {
             limparFiltros(); // para o equipamento novo não ficar escondido
         }
+    }
+
+    private void enviarParaManutencao() throws OperacaoInvalidaException {
+        Equipamento equipamento = obterEquipamentoEscolhido();
+        String pergunta = "Enviar equipamento \"" + equipamento.obterIdentificacao() + "\" para manutenção?";
+        boolean disponivel = equipamento.getEstado().equals(Equipamento.DISPONIVEL);
+        if (disponivel && !Dialogo.confirmar(this, pergunta)) {
+            return;
+        }
+        equipamento.enviarParaManutencao(); // se não estiver disponível, lança o erro sem perguntar
     }
 
     // Usa o mesmo texto da consola, com um dado por linha. Inclui os dados próprios, que não estão na tabela.

@@ -15,11 +15,9 @@ public class FormularioAluguer extends Formulario {
     private Map<String, List<Equipamento>> equipamentosPorSubcategoria = new LinkedHashMap<>();
     private Equipamento equipamento; // o último escolhido, ou null se ainda não houver nenhum nesta subcategoria
 
-    private JComboBox<String> escolhaCliente = new JComboBox<>();
+    private CaixaPesquisa escolhaCliente = new CaixaPesquisa();
     private JComboBox<String> escolhaSubcategoria = new JComboBox<>();
-    private JComboBox<String> escolhaEquipamento = new JComboBox<>();
-    private CampoPesquisa pesquisaCliente;
-    private CampoPesquisa pesquisaEquipamento;
+    private CaixaPesquisa escolhaEquipamento = new CaixaPesquisa();
     private CampoData campoInicio;
     private CampoData campoFim;
     private JTextField campoKm;
@@ -44,20 +42,17 @@ public class FormularioAluguer extends Formulario {
         for (Cliente cliente : clientes) {
             opcoes.add(cliente.obterIdentificacao() + " (NIF " + cliente.getNif() + ")");
         }
-        pesquisaCliente = new CampoPesquisa(escolhaCliente, opcoes);
-        adicionar("Pesquisar cliente", pesquisaCliente);
-        adicionar("Cliente", escolhaCliente);
+        escolhaCliente.mudarOpcoes(opcoes);
+        adicionar("Cliente (escreva para pesquisar)", escolhaCliente);
         criarCampos(equipamentos);
     }
 
     private void criarCampos(List<Equipamento> lista) {
         separarPorSubcategoria(lista);
-        pesquisaEquipamento = new CampoPesquisa(escolhaEquipamento, new ArrayList<>());
         escolhaSubcategoria.addActionListener(this);
         escolhaEquipamento.addActionListener(this);
         adicionar("Subcategoria", escolhaSubcategoria);
-        adicionar("Pesquisar equipamento", pesquisaEquipamento);
-        adicionar("Equipamento", escolhaEquipamento);
+        adicionar("Equipamento (escreva para pesquisar)", escolhaEquipamento);
         campoInicio = adicionarData("Data de início (dd/mm/aaaa)");
         campoFim = adicionarData("Data de fim (dd/mm/aaaa)");
         campoKm = adicionarTexto("KM para o transporte");
@@ -112,12 +107,12 @@ public class FormularioAluguer extends Formulario {
     private void mudarSubcategoria() {
         equipamento = null;
         ajustarCampos();
-        pesquisaEquipamento.mudarOpcoes(criarOpcoesEquipamento()); // se só houver um, fica logo escolhido
+        escolhaEquipamento.mudarOpcoes(criarOpcoesEquipamento()); // se só houver um, fica logo escolhido
     }
 
     // Se o equipamento for o mesmo, não mexe nos KM nem no operador, para não apagar o que já se escolheu.
     private void mudarEquipamento() {
-        int posicao = pesquisaEquipamento.obterPosicao();
+        int posicao = escolhaEquipamento.obterPosicao();
         if (posicao >= 0 && obterDaSubcategoria().get(posicao) != equipamento) {
             equipamento = obterDaSubcategoria().get(posicao);
             ajustarCampos();
@@ -143,10 +138,10 @@ public class FormularioAluguer extends Formulario {
 
     @Override
     protected void guardar() throws OperacaoInvalidaException {
-        if (clientes != null && pesquisaCliente.obterPosicao() < 0) {
+        if (clientes != null && escolhaCliente.obterPosicao() < 0) {
             throw new OperacaoInvalidaException("Escolha um cliente na lista.");
         }
-        if (pesquisaEquipamento.obterPosicao() < 0) {
+        if (escolhaEquipamento.obterPosicao() < 0) {
             throw new OperacaoInvalidaException("Escolha um equipamento na lista.");
         }
         dataInicio = lerData(campoInicio);
@@ -179,7 +174,7 @@ public class FormularioAluguer extends Formulario {
 
     // As opções estão pela ordem da lista de clientes.
     private Cliente obterCliente() {
-        return clientes.get(pesquisaCliente.obterPosicao());
+        return clientes.get(escolhaCliente.obterPosicao());
     }
 
     public Equipamento getEquipamento() {

@@ -17,7 +17,6 @@ import javax.swing.JTextField;
 public abstract class Painel extends JPanel implements ActionListener {
 
     protected static final String PESQUISAR = "Pesquisar";
-    protected static final String MOSTRAR_TODOS = "Mostrar todos";
 
     private static final Dimension TAMANHO_CAIXA = new Dimension(900, 200);
     private static final int LARGURA_PESQUISA = 20;
@@ -47,7 +46,6 @@ public abstract class Painel extends JPanel implements ActionListener {
         barraPesquisa.setOpaque(false);
         barraPesquisa.add(campoPesquisa);
         barraPesquisa.add(criarBotao(PESQUISAR));
-        barraPesquisa.add(criarBotao(MOSTRAR_TODOS));
 
         cabecalho.setFont(Estilo.criarNegrito(16));
         cabecalho.setForeground(Estilo.AZUL);
@@ -97,10 +95,8 @@ public abstract class Painel extends JPanel implements ActionListener {
     public void actionPerformed(ActionEvent evento) {
         String comando = evento.getActionCommand();
         try {
-            if (comando.equals(MOSTRAR_TODOS)) {
-                limparFiltros();
-            } else if (comando.equals(PESQUISAR)) {
-                pesquisado = campoPesquisa.getText().trim().toLowerCase();
+            if (comando.equals(PESQUISAR)) {
+                pesquisar();
             } else {
                 executar(comando);
                 janela.guardarDados(); // guarda logo, sem ser preciso pedir
@@ -109,6 +105,15 @@ public abstract class Painel extends JPanel implements ActionListener {
             Dialogo.mostrarErro(this, erro.getMessage());
         }
         janela.atualizar();
+    }
+
+    // Com o campo vazio, deixa de filtrar pelo texto.
+    protected void pesquisar() {
+        pesquisado = campoPesquisa.getText().trim().toLowerCase();
+    }
+
+    protected boolean pesquisaVazia() {
+        return pesquisado.isEmpty();
     }
 
     protected abstract void executar(String comando) throws OperacaoInvalidaException;
